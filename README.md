@@ -1,6 +1,6 @@
 # Die Spürnasen
 
-„Der Fall der verschwundenen Plätzchen“ ist ein Detektivspiel für Kinder: Spuren am Tatort suchen, eine Geheimbotschaft entschlüsseln, Verdächtige befragen und den Fall mit Rechen- und Logikrätseln lösen. Figuren und Schauplätze sind in 3D, und alle Texte werden vorgelesen, damit auch Kinder spielen können, die noch nicht viel lesen.
+„Der Fall der verschwundenen Plätzchen“ ist ein Detektivspiel für Kinder: Spuren am Tatort suchen, eine Geheimbotschaft entschlüsseln, Verdächtige befragen, den Fall mit Rechen- und Logikrätseln lösen und den Täter mit Knallerbsen aus dem Versteck locken. Figuren und Schauplätze sind in 3D, und alle Texte werden vorgelesen, damit auch Kinder spielen können, die noch nicht viel lesen.
 
 ## Spielen
 

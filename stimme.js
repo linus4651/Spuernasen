@@ -14,11 +14,11 @@ function klartext(t){
 function datei(wer,text){let h=0x811c9dc5;for(const b of new TextEncoder().encode(wer+'|'+text)){h^=b;h=Math.imul(h,0x01000193)>>>0}return'ton/'+h.toString(16).padStart(8,'0')+'.mp3'}
 
 /* Zwei feste Audio-Elemente. Safari erlaubt späteres Abspielen nur Elementen, die einmal direkt beim Antippen liefen. */
-const mund=new Audio(),glocke=new Audio();for(const a of[mund,glocke]){a.preload='auto';a.setAttribute('playsinline','')}
+const mund=new Audio(),glocke=new Audio(),knaller=[new Audio(),new Audio(),new Audio(),new Audio()];for(const a of[mund,glocke,...knaller]){a.preload='auto';a.setAttribute('playsinline','')}
 let lauf=0,an=true,frei=false,abbruch=null;
 X.entsperren=()=>{if(frei)return;frei=true;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
-  for(const a of[mund,glocke]){a.src=STILLE;a.play()?.catch(()=>{})}
+  for(const a of[mund,glocke,...knaller]){a.src=STILLE;a.play()?.catch(()=>{})}
 };
 /* Aufnahmen vorab laden. Als Blob, weil Safari Ton sonst nur von Servern mit Teilabruf spielt. */
 const lager=new Map();
@@ -63,5 +63,9 @@ X.lies=async function(zeilen,{beginn,ende,fertig}={}){
 X.still=()=>{lauf++;abbruch?.()};
 X.ton=v=>{an=v;if(!v)glocke.pause()};
 X.klang=async art=>{if(!an||!frei)return;const u=await hole('ton/klang-'+art+'.mp3');glocke.src=u;glocke.play()?.catch(()=>{})};
+/* Knallerbsen: vier Elemente im Wechsel, damit schnelle Würfe sich überlagern können */
+let kn=0;const knallDatei=i=>'ton/klang-knall'+(i%3+1)+'.mp3';
+X.knallLaden=()=>{for(let i=0;i<3;i++)hole(knallDatei(i))};
+X.knall=async()=>{if(!an||!frei)return;const i=kn++,a=knaller[i%4],u=await hole(knallDatei(i));if(a.src!==u)a.src=u;else a.currentTime=0;a.play()?.catch(()=>{})};
 Object.assign(X,{klartext,datei,teile});
 }
