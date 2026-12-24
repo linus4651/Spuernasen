@@ -271,7 +271,7 @@ document.addEventListener('click',e=>{
       Z=Z.slice(0,2);$('q5b').innerHTML=erz('<b>Welche Mütze passt zu dem Wollfaden am Teller?</b>',()=>w('zeig','buero'))+'<div class="bildwahl">'+[['rote Bommelmütze','muetzeRot'],['grüne Kappe','muetzeGruen'],['graue Schiebermütze','muetzeGrau']].map(([h,k])=>`<button data-q6="${h}">${bild(k)}${trenn(h)}</button>`).join('')+'</div><p class="msg" id="msg2"></p>';alle('[data-q5]').forEach(x=>x.disabled=true);
       say('Genau! 14:45 + 45 Minuten = 15:30 Uhr.',1,{vor:()=>{w('zeig','uhr');w('uhr',885,930)},danach:()=>lies([Z[2]])})}
     else say('Rechne noch mal: Von 14:45 Uhr sind es 15 Minuten bis 15:00 Uhr, dann noch 30 Minuten …',0,{vor:()=>{w('zeig','uhr');w('uhr',885,900)}});return}
-  if(d.q6){if(d.q6==='graue Schiebermütze'){b.classList.add('done');alle('[data-q6]').forEach(x=>x.disabled=true);$('msg2').insertAdjacentHTML('afterend',weiter(6,'Den Täter nennen'));say('Richtig! Der Faden ist grau, genau wie die Schiebermütze. Henks Kappe ist grün, die passt nicht.',1,{id:'msg2'})}
+  if(d.q6){if(d.q6==='graue Schiebermütze'){b.classList.add('done');alle('[data-q6]').forEach(x=>x.disabled=true);$('msg2').insertAdjacentHTML('afterend',weiter(6,'Den Täter nennen'));say('Richtig! Der Faden ist grau, genau wie die Schiebermütze. Und wer trägt so eine Mütze?',1,{id:'msg2'})}
     else say(`${d.q6[0].toUpperCase()+d.q6.slice(1)}? Schau noch mal in dein Notizbuch! Der Faden ist grau.`,0,{id:'msg2'});return}
   if(d.acc){anklagen(d.acc);return}
   if(d.pr){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);lies([{wer:'erz',text:d.t,el:b}]);return}

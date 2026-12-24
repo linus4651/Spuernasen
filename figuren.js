@@ -30,10 +30,10 @@ const AUSSEHEN={
   linus:{skin:'#b07c57',hair:'#2a1b15',eye:'#432818',st:'kraus',shirt:'#2f8f4e',hose:'#3a527c',schuh:'#e9e6df',bein:.56,rumpf:.52,lippenfarbe:'#7f4034',ex:'kragen'},
   regina:{skin:'#f3cdae',hair:'#a6abb1',brow:'#8b9096',eye:'#5b7f5e',st:'dutt',shirt:'#c0392b',hose:'#6c4a52',schuh:'#5a3a34',bein:.5,rumpf:.52,ex:'schuerze',lippe:'#b5423f'},
   frank:{skin:'#f2c4a4',hair:'#8e959d',brow:'#8e959d',eye:'#4a7fb0',st:'glatze',brille:1,shirt:'#1e5fae',hose:'#5d6166',schuh:'#e8b21c',bein:.5,rumpf:.56,breit:1.3,ex:'schweden',stiefel:1},
-  henk:{skin:'#f3cba8',hair:'#9a6a3a',eye:'#5a7a4a',st:'muetze',shirt:'#d88a1e',hose:'#5b6b46',schuh:'#5a4030',bein:.55,rumpf:.54,ex:'topf'},
+  henk:{skin:'#f3cba8',hair:'#2e2019',eye:'#5a7a4a',st:'kurz',brille:'#6b4226',shirt:'#d88a1e',hose:'#5b6b46',schuh:'#5a4030',bein:.55,rumpf:.54,ex:'topf'},
   maren:{skin:'#f1c7a6',hair:'#2c1d17',eye:'#5a3a22',st:'lang',shirt:'#3b3f68',hose:'#2d2f3c',schuh:'#8b2f3a',bein:.55,rumpf:.52,ex:'stern',lippe:'#b9504e'},
   christiane:{skin:'#f1c5a2',hair:'#7a4c2b',eye:'#5e7d8c',st:'bob',shirt:'#d4508a',hose:'#4a4668',schuh:'#7c3f63',bein:.5,rumpf:.54,breit:1.25,ex:'glitzer',lippe:'#b8455f'},
-  nils:{skin:'#f3cba8',hair:'#4b3322',eye:'#5a6a3a',st:'kurz',shirt:'#5a7d8c',hose:'#39465c',schuh:'#ffffff',bein:.86,rumpf:.7,breit:1.05,turnschuh:1},
+  nils:{skin:'#f3cba8',hair:'#2b1e18',eye:'#5a6a3a',st:'zopf',shirt:'#5a7d8c',hose:'#39465c',schuh:'#ffffff',bein:.86,rumpf:.7,breit:1.05,turnschuh:1},
   kind1:{skin:'#e3b088',hair:'#3a2418',eye:'#3a2413',st:'kurz',shirt:'#f0b429',hose:'#4a6a8a',schuh:'#b23b2e',bein:.28,rumpf:.36,kopf:.98,kind:1},
   kind2:{skin:'#f5cfb0',hair:'#e6c56a',eye:'#4f86a8',st:'bob',shirt:'#4fae9a',hose:'#7a5a94',schuh:'#5a4030',bein:.28,rumpf:.36,kopf:.98,kind:1}
 };
@@ -88,10 +88,18 @@ function vorhang({len,auf=1.05,weit=.05,oben=.12,wellen=.008}){
 function haare(o){
   const G=[],st=o.st;
   const s=(...a)=>G.push(straehne(...a));
-  if(st==='kurz'||st==='muetze'){
+  if(st==='kurz'){
     G.push(kappe(1.62,-.62,1.07));
-    if(st==='kurz')for(let i=0;i<9;i++){const a=-.8+i*.2;s([[a*.7+.12,1.15,1.05],[a+.06,.85,1.12],[a,.52+.04*Math.sin(i*2),1.07]],.042,.006,.6)}
+    for(let i=0;i<9;i++){const a=-.8+i*.2;s([[a*.7+.12,1.15,1.05],[a+.06,.85,1.12],[a,.52+.04*Math.sin(i*2),1.07]],.042,.006,.6)}
     for(const e of[-1,1])s([[e*1.25,.65,1.06],[e*1.32,.25,1.07],[e*1.34,-.06,1.03]],.03,.006,.45);
+  }
+  if(st==='zopf'){ // lange Haare, nach hinten gekämmt, Zopf über der Schulter
+    G.push(kappe(1.62,-.78,1.06));
+    for(let i=0;i<13;i++){const a=-1.14+i*.19,b=Math.abs(a);s([[a,.74-.16*b*b,.97],[a*1.03,.9-.13*b*b,1.09],[a*1.12,1.12-.2*b*b,1.13],[a*1.4,1.3-.3*b,1.08]],.052,.03,.55)}
+    for(const e of[-1,1])for(let i=0;i<6;i++){const v=i<3?1.2+i*.09:1.78+(i-3)*.06;s([[e*v,.5-i*.12,.97],[e*(v+.3),.44-i*.12,1.08],[e*2.4,.24-i*.08,1.11],[e*2.85,.03-i*.04,1.11],[e*3.3,-.04-i*.01,1.08]],.052,.03,.45)}
+    for(let k=0;k<7;k++){const a=k/6*2*PI,d=k<6?.032:0,dx=Math.cos(a)*d,dy=Math.sin(a)*d,n=1.15+.1*Math.sin(k*2.4);
+      const c=new T.CatmullRomCurve3([[0,0,-.29,.5],[.11,-.05,-.35,1],[.25,-.18,-.24,1.2],[.31,-.3,-.03,1.25],[.28,-.43,.15,1.15],[.24,-.62*n+.09,.21,.5]].map(([x,y,z,f])=>new T.Vector3(x+dx*f,y+dy*f,z+dx*f*.5)));
+      const t=new T.TubeGeometry(c,34,.036,9),p=t.attributes.position;for(let i=0;i<p.count;i++){const u=Math.floor(i/10)/34,m=c.getPointAt(u),f=u<.1?.75+u*2.5:u>.6?1-.85*Math.pow((u-.6)/.4,1.6):1;p.setXYZ(i,m.x+(p.getX(i)-m.x)*f,m.y+(p.getY(i)-m.y)*f,m.z+(p.getZ(i)-m.z)*f)}t.computeVertexNormals();G.push(t)}
   }
   if(st==='kraus'){ // viele kleine Kringel
     G.push(kappe(1.6,-.72,1.07));
@@ -263,13 +271,10 @@ function figur(k){
     const cs=['#fff6d8','#ffc83d','#9ff0ff','#ff9fd0'];
     for(let i=0;i<46;i++){const y=.03+((i*.6180339)%1)*(h*.72),a=(((i*.7548776)%1)-.5)*2.5,t=tiefe(y)/leib.scale.z;r.add(kugel(.0085,mat(cs[i%4],.15,{metalness:.5}),Math.sin(a)*t*w*1.005,y,Math.cos(a)*tiefe(y)*1.01))}
   }
-  if(o.st==='muetze'){
-    const c=mat('#2f8f4e',.8),kg=new T.SphereGeometry(.305,32,16,0,2*PI,0,1.42);kg.scale(.97,1.02,.98);const m=mesh(kg,new T.MeshStandardMaterial({color:'#2f8f4e',roughness:.8,side:T.DoubleSide}),0,.045,-.012);m.rotation.x=-.2;ks.add(m);
-    const sh=mesh(new T.CylinderGeometry(.2,.2,.018,32,1,false,-PI/2,PI),c,0,.125,.21);sh.scale.set(1,1,.95);sh.rotation.x=.14;ks.add(sh,kugel(.022,c,0,.355,-.07));
-  }
+  if(o.st==='zopf'){const b=mesh(new T.TorusGeometry(.048,.018,10,24),mat('#d8492f',.6),.075,-.012,-.33);b.rotation.y=PI/2-.45;ks.add(b)}
   if(o.st==='glatze'){const m=kappen.schieber();m.position.set(0,.15,.0);m.rotation.x=-.06;ks.add(m)}
   if(o.brille){
-    const g=new T.Group(),r=mat('#2f3238',.3,{metalness:.3});
+    const g=new T.Group(),r=mat(o.brille===1?'#2f3238':o.brille,.3,{metalness:.3});
     for(const s of[-1,1]){const x=s*.097,ri=mesh(new T.TorusGeometry(.069,.0075,10,36),r,x,.012,.272);ri.scale.y=.92;ri.rotation.y=s*.2;
       const gl=mesh(new T.CircleGeometry(.066,28),new T.MeshStandardMaterial({color:'#dff0ff',transparent:true,opacity:.14,roughness:.05}),x,.012,.272);gl.scale.y=.92;gl.rotation.y=s*.2;gl.castShadow=false;
       const bu=mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(s*.163,.022,.26),new T.Vector3(s*.235,.025,.19),new T.Vector3(s*.272,.02,.02)]),12,.0065,8),r);g.add(ri,gl,bu)}
