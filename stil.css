@@ -19,9 +19,13 @@ main{max-width:1100px;margin:0 auto;padding:0 16px 32px;display:grid;grid-templa
 .buehne.ohne3d{aspect-ratio:auto;min-height:150px}
 .nochmal{position:absolute;right:12px;top:12px;width:56px;height:56px;box-shadow:0 4px 14px #0005}
 .nochmal svg{width:30px;height:30px}
-.startknopf{position:absolute;inset:0;width:100%;border:0;background:#0f1c3a55;color:#fff;font:800 30px "Baloo 2",Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-shadow:0 2px 8px #0008}
-.startknopf span{width:104px;height:104px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 7px 0 #a5241b,0 14px 34px #0007;animation:puls 1.5s infinite}
-.startknopf svg{width:58px;height:58px;margin-left:8px}
+.startknopf{position:absolute;inset:0;width:100%;border:0;background:#0f1c3a99;color:#fff;font:800 30px "Baloo 2",Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-shadow:0 2px 8px #0008}
+.ich{position:absolute;left:10px;top:10px;height:44px;border:0;border-radius:999px;background:#fffffff0;color:#1b211e;font-weight:800;font-size:15px;display:flex;align-items:center;gap:8px;padding:0 14px 0 4px;box-shadow:0 3px 10px #0004}
+.ich img{width:36px;height:36px;border-radius:50%}
+.ich.dran{background:#ffe9ae}
+.startknopf i img{width:112px;height:112px;border-radius:50%;border:5px solid #fff;box-shadow:0 8px 24px #0006;display:block}
+.startknopf span{width:84px;height:84px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 7px 0 #a5241b,0 14px 34px #0007;animation:puls 1.5s infinite}
+.startknopf svg{width:48px;height:48px;margin-left:8px}
 @keyframes puls{50%{transform:scale(1.07)}}
 .spot{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border:4px solid var(--gold);border-radius:50%;background:#ffc83d40;color:#fff;font:800 26px/1 "Baloo 2",Nunito,sans-serif;text-shadow:0 1px 5px #000;padding:0;animation:puls 1.4s infinite;display:grid;place-items:center}
 .spot.found{border-color:#4fd07c;background:#2f8f4e99;animation:none}

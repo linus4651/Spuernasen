@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Die Spürnasen</title>
-<meta name="claude:search" content="Ein Detektivspiel für Kinder im Browser mit 3D-Figuren und Vorlese-Stimme: Die junge Detektivin ermittelt mit ihrem Partner in einer Schrebergarten-Kolonie, weil beim Weihnachts-Gartenfest alle Plätzchen verschwunden sind. Man untersucht den Tatort, entschlüsselt eine Geheimbotschaft, verhört Verdächtige und löst Rechen- und Logikrätsel. Verschneite 3D-Gartenkolonie am Abend mit Lichterketten; alle Texte werden vorgelesen.">
+<meta name="claude:search" content="Ein Detektivspiel für Kinder im Browser mit 3D-Figuren und Vorlese-Stimme: Man spielt aus der Sicht der jungen Detektivin und ermittelt mit ihrem Partner in einer Schrebergarten-Kolonie, weil beim Weihnachts-Gartenfest alle Plätzchen verschwunden sind. Man untersucht den Tatort, entschlüsselt eine Geheimbotschaft, verhört Verdächtige und löst Rechen- und Logikrätsel. Verschneite 3D-Gartenkolonie am Abend mit Lichterketten; alle Texte werden vorgelesen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="stil.css">
@@ -24,12 +24,13 @@
       <canvas id="scene" role="img" aria-label="Spielszene in 3D"></canvas>
       <div id="spots"></div>
       <button class="rund nochmal" id="nochmal" aria-label="Noch einmal vorlesen" hidden></button>
-      <button class="startknopf" id="startBtn" hidden><span></span>Tippe hier!</button>
+      <button class="ich" id="ich" hidden><span id="ichBild"></span>Du bist Madita</button>
+      <button class="startknopf" id="startBtn" hidden><i id="startBild"></i>Du bist Madita!<span id="startPfeil"></span></button>
     </div>
     <div class="panel" id="panel"></div>
   </section>
   <aside>
-    <h2>Notizbuch</h2>
+    <h2>Dein Notizbuch</h2>
     <div id="notes"></div>
     <p class="small">Kleingarten-Kolonie in Bochum · Detektivbüro in der Laube</p>
   </aside>

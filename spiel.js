@@ -2,14 +2,14 @@
 {
 const X=window.Spuernasen,$=i=>document.getElementById(i),alle=q=>[...document.querySelectorAll(q)];
 const P={
-  madita:{n:'Madita',r:'Meisterdetektivin, 8 Jahre'},
-  linus:{n:'Linus',r:'Maditas Großcousin und Partner'},
+  madita:{n:'Du (Madita)',r:'Meisterdetektivin, 8 Jahre'},
+  linus:{n:'Linus',r:'Dein Großcousin und Partner'},
   regina:{n:'Regina',r:'Backt die besten Plätzchen der Kolonie'},
   frank:{n:'Frank',r:'Rentner, liebt Schweden'},
   henk:{n:'Henk',r:'Gärtnert auf seinem Balkon'},
-  maren:{n:'Maren',r:'Maditas Mama, Star-Wars-Fan'},
+  maren:{n:'Maren',r:'Deine Mama, Star-Wars-Fan'},
   christiane:{n:'Christiane',r:'Erzieherin im Kindergarten'},
-  nils:{n:'Nils',r:'Maditas Onkel, riesengroß'}
+  nils:{n:'Nils',r:'Dein Onkel, riesengroß'}
 };
 const I={
   laut:'<svg class="laut" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4.5v-15L7 9z"/><path d="M15 8.5a5 5 0 010 7M17.6 5.8a9 9 0 010 12.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -68,11 +68,11 @@ const spotInfo={
   zettel:['Geheimer Zettel','Ein Zettel mit Zahlen! Den müssen wir im Büro entschlüsseln.','Zettel mit Geheimzahlen gefunden']
 };
 const verhoer={
-  henk:[['Ich hab keinen Garten, nur meinen Balkon. Ich komme her, um Setzlinge zu tauschen. Von 15 bis 16 Uhr war ich mit Nils am Komposthaufen.'],'Henk: von 15 bis 16 Uhr mit Nils am Kompost'],
-  nils:[['Stimmt, ich war mit Henk am Kompost. Er hat mir eine Stunde lang Tomaten erklärt … (gähn).','Und schau mal: Ich trage Turnschuhe, keine Gummistiefel.'],'Nils: bestätigt Henk, trägt Turnschuhe'],
-  maren:[['Ich war in unserer Laube und hab ein Detektiv-Hörspiel gehört. Ich habe um 14:45 Uhr angefangen, und es dauert 45 Minuten.'],'Maren: Hörspiel ab 14:45 Uhr, 45 Minuten lang'],
-  christiane:[['Ich habe mit den Kindern von 15 bis 15:30 Uhr Glitzersterne gebastelt, deshalb ist hier überall Glitzer! Und aus Marens Laube kam die ganze Zeit Hörspiel-Musik.'],'Christiane: bastelt 15–15:30 Uhr mit den Kindern, hört Marens Hörspiel'],
-  frank:[['Ich? Ich habe von 15 bis 16 Uhr in meiner Hängematte geschlafen! Tief und fest! Hej då … äh, ich meine: Mehr weiß ich nicht.'],'Frank: sagt, er hat in der Hängematte geschlafen']
+  henk:[['Hallo Madita! Ich hab keinen Garten, nur meinen Balkon. Ich komme her, um Setzlinge zu tauschen. Von 15 bis 16 Uhr war ich mit Nils am Komposthaufen.'],'Henk: von 15 bis 16 Uhr mit Nils am Kompost'],
+  nils:[['Na, kleine Detektivin? Ja, ich war mit Henk am Kompost. Er hat mir eine Stunde lang Tomaten erklärt … (gähn).','Und schau mal: Ich trage Turnschuhe, keine Gummistiefel.'],'Nils: bestätigt Henk, trägt Turnschuhe'],
+  maren:[['Hallo, mein Schatz! Ich war in unserer Laube und hab ein Detektiv-Hörspiel gehört. Ich habe um 14:45 Uhr angefangen, und es dauert 45 Minuten.'],'Maren: Hörspiel ab 14:45 Uhr, 45 Minuten lang'],
+  christiane:[['Hallo Madita! Ich habe mit den Kindern von 15 bis 15:30 Uhr Glitzersterne gebastelt, deshalb ist hier überall Glitzer! Und aus Marens Laube kam die ganze Zeit Hörspiel-Musik.'],'Christiane: bastelt 15–15:30 Uhr mit den Kindern, hört Marens Hörspiel'],
+  frank:[['Ich, Madita? Ich habe von 15 bis 16 Uhr in meiner Hängematte geschlafen! Tief und fest! Hej då … äh, ich meine: Mehr weiß ich nicht.'],'Frank: sagt, er hat in der Hängematte geschlafen']
 };
 const suspects=['frank','henk','maren','christiane','nils'];
 /* Schauplätze der Alibis */
@@ -84,30 +84,30 @@ function ort(k){
   if(k==='frank'){W.stelle([['frank',14.95,.3,.2,'achsel']]);W.zeig('frank',true)}
 }
 const reihe=(vorn)=>{if(!W)return;W.stelle(suspects.map((k,i)=>[k,-1.92+i*.96,k===vorn?1.75:1.2,(2-i)*.05]));W.zeig('reihe',true)};
-const buero=()=>{w('stelle',[['madita',-13.2,-.55,.45],['linus',-10.62,-.6,-.4]])};
+const buero=()=>{w('stelle',[['linus',-10.62,-.55,-.3]])};
 
 /* ---------- Kapitel ---------- */
 const GEHEIM='GODJUL',ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 const codeHtml=()=>[...GEHEIM].map((c,i)=>`${i===3?'<i></i>':''}<span class="${i<S.code.length?'fertig':i===S.code.length?'jetzt':''}"><b>${S.code[i]||''}</b>${ABC.indexOf(c)+1}</span>`).join('');
 const chapters=[
 /* 0 Start */()=>{
-  w('stelle',[['madita',-14.2,.35,.12,'lupe'],['linus',-13.25,.1,-.12,'winken']]);w('brett','');w('zeig','start',true);
+  w('stelle',[['linus',-13.3,.35,.0,'winken']]);w('brett','');w('zeig','start',true);
   return `<h2>Willkommen im Detektivbüro!</h2>
-  ${erz('Es ist Weihnachts-Gartenfest in der Kleingarten-Kolonie in Bochum. Überall leuchten Lichterketten, und es duftet nach Glühpunsch.')}
-  ${talk('madita','Ich bin Madita, Chefin der Spürnasen. Unser Büro ist in der Laube hinter uns.')}
-  ${talk('linus','Und ich bin Linus, dein Partner. Ich hab schon die Lupe geputzt. Bereit für einen Fall?')}
+  ${erz('<b>Du bist Madita, die Meisterdetektivin!</b> Heute ist Weihnachts-Gartenfest in der Kleingarten-Kolonie in Bochum. Überall leuchten Lichterketten, und es duftet nach Glühpunsch.')}
+  ${talk('linus','Hallo Madita! Da bist du ja! Du bist die Chefin der Spürnasen, und ich bin Linus, dein Partner.',()=>w('hand','winken'))}
+  ${talk('linus','Das hier ist unser Detektivbüro. Ich hab dir schon die Lupe geputzt. Bereit für einen Fall?',()=>w('hand','normal'))}
   ${weiter(1,'Los geht’s!')}`},
 /* 1 Regina */()=>{
-  w('stelle',[['regina',.78,.4,-.3,'schreck'],['madita',-.35,.75,.25],['linus',-1.12,.35,.3]]);w('zeig','alarm',true);
+  w('stelle',[['regina',.42,.55,-.06,'schreck'],['linus',-.85,.2,.12]]);w('zeig','alarm',true);
   return `<h2>Kapitel 1: Alarm!</h2>
   ${talk('regina','Madita! Linus! Meine Plätzchen sind weg! Ich war nur kurz von 15:00 bis 15:30 Uhr Glühpunsch holen. Als ich zurückkam, war der Teller leer!',()=>{w('bleche',false);w('zeig','alarm')})}
   ${talk('regina','Ich hatte 4 Bleche gebacken, auf jedem Blech waren 6 Plätzchen.',()=>{w('bleche',true);w('zeig','bleche')})}
   ${talk('linus','Madita, rechne mal: Wie viele Plätzchen sind verschwunden?')}
   <div class="row">${[18,24,26,10].map(n=>`<button class="btn alt zahl" data-q1="${n}">${n}</button>`).join('')}</div><p class="msg" id="msg"></p>`},
 /* 2 Tatort */()=>{
-  w('stelle',[['madita',-1.0,-1.35,.15],['linus',1.25,-1.4,-.15,'denken']]);w('zeig','tatort',true);
+  w('stelle',[['linus',-.75,-1.4,.1,'denken']]);w('zeig','tatort',true);
   return `<h2>Kapitel 2: Der Tatort</h2>
-  ${erz('Tippe auf die leuchtenden Fragezeichen im Bild und untersuche alle Spuren.')}
+  ${talk('linus','Madita, nimm deine Lupe! Tippe auf die leuchtenden Fragezeichen im Bild und untersuche alle Spuren.')}
   <div id="rest"></div><p class="msg" id="msg"></p><div id="danach"></div>`},
 /* 3 Code */()=>{
   if(!GEHEIM.startsWith(S.code))S.code='';
@@ -120,7 +120,7 @@ const chapters=[
 /* 4 Verhöre */()=>{
   reihe();
   return `<h2>Kapitel 4: Die Verdächtigen</h2>
-  ${erz('Fünf Leute waren in der Nähe. Tippe auf jede Person und hör dir an, was sie sagt.')}
+  ${talk('linus','Jetzt verhörst du die Verdächtigen, Madita! Fünf Leute waren in der Nähe. Tippe auf jede Person und hör dir an, was sie sagt.')}
   <div class="bildwahl">${suspects.map(k=>`<button class="${S.heard.includes(k)?'done':''}" data-sus="${k}">${bild(k)}${P[k].n}<br><span class="small">${P[k].r}</span></button>`).join('')}</div>
   <div id="said"></div><div id="danach"></div>`},
 /* 5 Rätsel-Check */()=>{
@@ -133,19 +133,19 @@ const chapters=[
 /* 6 Anklage */()=>{
   reihe();
   return `<h2>Kapitel 6: Wer war’s?</h2>
+  ${talk('linus','Du bist die Chefin, Madita! Was glaubst du, wer war es? Tippe auf die Person.')}
   ${talk('madita','Ich weiß es! Der Täter ist …')}
-  ${erz('Tippe auf die Person, die es war.')}
   <div class="bildwahl">${suspects.map(k=>`<button class="${S.accuse===k?'pick':''}" data-acc="${k}">${bild(k)}${P[k].n}</button>`).join('')}</div>
   <p class="msg" id="msg"></p><div id="proof"></div>`},
 /* 7 Auflösung */()=>{
-  const feier=p=>w('stelle',[['frank',79.6,.4,.1],['regina',80.5,.4,-.1],['madita',78.55,.95,.25,p],['linus',77.85,.25,.2,p],['maren',81.35,-.1,-.2,p],['christiane',82.2,.05,-.25,p],['henk',77.0,-.5,.3,p],['nils',81.7,-1.1,-.1,p],['kind1',81.75,1.15,-.3,p],['kind2',77.75,1.2,.3,p]]);
+  const feier=p=>w('stelle',[['frank',79.6,.4,.1],['regina',80.5,.4,-.1],['linus',78.5,.55,.2,p],['maren',81.35,-.1,-.2,p],['christiane',82.2,.05,-.25,p],['henk',77.0,-.5,.3,p],['nils',81.7,-1.1,-.1,p],['kind1',81.75,1.15,-.3,p],['kind2',77.75,1.2,.3,p]]);
   feier('ruhe');w('konfetti',true);w('zeig','fest',true);
   const d=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
   return `<h2>Fall gelöst!</h2>
-  ${talk('frank','Ihr habt mich erwischt! Ja, ich habe die Plätzchen genommen. Aber nicht zum Essen! Ich habe sie in meiner Laube versteckt.',()=>w('zeig','frankfest'))}
+  ${talk('frank','Madita, du hast mich erwischt! Ja, ich habe die Plätzchen genommen. Aber nicht zum Essen! Ich habe sie in meiner Laube versteckt.',()=>w('zeig','frankfest'))}
   ${talk('frank','Ich wollte alle überraschen: um 18 Uhr gibt es ein schwedisches Julfest mit Zimtschnecken und Reginas Plätzchen. „God Jul“ heißt „Frohe Weihnachten“ auf Schwedisch. Das war meine Einladung!')}
   ${talk('regina','Frank, du alter Elch! Na gut, dann feiern wir eben alle zusammen.')}
-  ${talk('linus','Starke Arbeit, Chefin. Ohne dich hätten wir das nie geknackt.',()=>{feier('jubel');w('zeig','fest')})}
+  ${talk('linus','Starke Arbeit, Chefin. Ohne dich hätten wir das nie geknackt.',()=>{feier('jubel');w('zeig','fest');w('hand','jubel')})}
   <div class="cert"><p class="small">Detektiv-Urkunde</p>${bild('madita','Madita')}<h3>Meisterdetektivin Madita</h3>
   ${erz(`hat am ${d} den Fall der verschwundenen Plätzchen in der Kleingarten-Kolonie in Bochum gelöst.`,null,'Detektiv-Urkunde. Meisterdetektivin Madita hat den Fall der verschwundenen Plätzchen gelöst.')}
   <p class="small">Gezeichnet: Linus, Partner bei den Spürnasen</p></div>
@@ -211,7 +211,9 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;X.entsperren();
   if(b.id==='startBtn'){b.hidden=true;$('nochmal').hidden=false;bereit=true;if(angefangen)lies(Z);else{angefangen=true;render()}return}
+  if(!bereit&&b.id==='ich'){$('startBtn').click();return}
   if(!bereit&&b.id!=='tonBtn'){bereit=true;$('startBtn').hidden=true;$('nochmal').hidden=false}
+  if(b.id==='ich'){lies([{wer:'erz',text:'Du bist Madita, die Meisterdetektivin!',el:b}]);return}
   if(b.id==='tonBtn'){ton=!ton;X.ton(ton);X.still();for(const k in W?.F||{})W.F[k].redet=false;tonKnopf();if(ton)lies(Z);return}
   if(b.id==='nochmal'){if(S.step===2&&nah){return}lies(S.step===4&&Z.length>1?Z.slice(1):Z,S.step===4&&Z.length>1?()=>reihe():null);return}
   if(d.l){const z=Z[+d.l];if(z)lies([z],S.step===4&&+d.l>0?()=>reihe():null);return}
@@ -226,7 +228,7 @@ document.addEventListener('click',e=>{
     S.code+=c;$('code').innerHTML=codeHtml();save();
     if(S.code!==GEHEIM){say(`Richtig, ${c}!`,1,{klang:'fund'});return}
     note('Geheimbotschaft: GOD JUL – Schwedisch für „Frohe Weihnachten“');const t='Geknackt! GOD JUL!';$('msg').innerHTML=t;$('msg').className='msg good';X.klang('gut');alle('[data-abc]').forEach(x=>x.disabled=true);
-    Z=Z.slice(0,2);$('danach').innerHTML=talk('linus','„God Jul“ ist Schwedisch und heißt „Frohe Weihnachten“! Wer hier mag denn Schweden so gern?',()=>w('zeig','buero'))+weiter(4,'Verdächtige befragen');if(W)W.F.madita.setPose('jubel');
+    Z=Z.slice(0,2);$('danach').innerHTML=talk('linus','„God Jul“ ist Schwedisch und heißt „Frohe Weihnachten“! Wer hier mag denn Schweden so gern?',()=>w('zeig','buero'))+weiter(4,'Verdächtige befragen');if(W)W.F.linus.setPose('jubel');
     lies([{wer:'madita',text:t,el:$('msg')},Z[2]]);return}
   if(d.sus){verhoeren(d.sus);return}
   if(d.q5){if(d.q5==='15:30'){note('Maren hat bis 15:30 Uhr Hörspiel gehört (Christiane hat es gehört)');b.classList.add('done');
@@ -247,9 +249,9 @@ const tonKnopf=()=>{$('tonBtn').innerHTML=ton?I.laut:I.stumm;$('tonBtn').setAttr
 X.gesperrt=()=>{X.still();bereit=false;$('startBtn').hidden=false;$('nochmal').hidden=true};
 addEventListener('pagehide',()=>X.still());
 
-tonKnopf();$('nochmal').innerHTML=I.neu;$('startBtn').firstElementChild.innerHTML=I.start;
+tonKnopf();$('nochmal').innerHTML=I.neu;$('startPfeil').innerHTML=I.start;
 function start(d){if(d&&typeof d.step==='number')S=Object.assign(S,d);
   /* kurz auf die Schrift warten, damit Schilder und Zettel sie benutzen */
-  Promise.race([document.fonts?.load?.('800 20px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{welt();$('startBtn').hidden=false;render()})}
+  Promise.race([document.fonts?.load?.('800 20px "Baloo 2"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{welt();for(const i of['ichBild','startBild'])$(i).innerHTML=bild('madita','Madita');$('ich').hidden=false;$('startBtn').hidden=false;render()})}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

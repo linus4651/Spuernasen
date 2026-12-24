@@ -127,7 +127,7 @@ X.welt=function(canvas){
   const R=new T.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:false});
   R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=1.02;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;
   const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const sz=new T.Scene(),cam=new T.PerspectiveCamera(32,1.6,.05,120);
+  const sz=new T.Scene(),cam=new T.PerspectiveCamera(42,1.6,.05,120);
   const pm=new T.PMREMGenerator(R),env=pm.fromScene(new T.RoomEnvironment(),.04).texture;sz.environment=env;sz.environmentIntensity=.32;
   sz.background=tafel(16,512,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#16245a');g.addColorStop(.45,'#34539a');g.addColorStop(.75,'#7f8fc4');g.addColorStop(1,'#e9b7a5');c.fillStyle=g;c.fillRect(0,0,w,h)});
   sz.fog=new T.Fog('#7f8fc4',11,34);
@@ -196,22 +196,46 @@ X.welt=function(canvas){
   const stelle=l=>{for(const k in F){F[k].g.visible=false;F[k].redet=false;F[k].nein=false;if(F[k].topf)F[k].topf.visible=false;if(F[k].hoerer)F[k].hoerer.visible=false;if(F[k].lupe)F[k].lupe.visible=false}
     for(const[k,x,z,ry=0,p='ruhe',y=0]of l){const f=F[k];f.g.visible=true;f.g.position.set(x,y,z);f.y0=y;f.g.rotation.y=ry;f.setPose(p);for(let i=0;i<30;i++)X.bewege(f,.05,true);if(f.lupe)f.lupe.visible=p==='lupe';if(f.topf)f.topf.visible=p==='halten';if(f.hoerer)f.hoerer.visible=p==='hoeren'}};
 
+  /* ---------- Maditas Hände: Man spielt aus ihrer Sicht ---------- */
+  const hs=new T.Scene(),hc=new T.PerspectiveCamera(42,1.6,.05,10);hs.environment=env;hs.environmentIntensity=.4;hs.add(new T.HemisphereLight('#dbe6ff','#b9a89a',1.4));{const l=new T.DirectionalLight('#fff0da',2.3);l.position.set(-2,3,3);hs.add(l)}
+  const arm=(s,mitLupe)=>{
+    const a=X.AUSSEHEN.madita,haut=mat(a.skin,.6),rot=mat(a.shirt,.85),g=new T.Group(),finger=(x,y,z,l,rx=0,rz=0)=>{const f=mesh(new T.CapsuleGeometry(.0165,l,6,12),haut,x,y,z);f.rotation.set(rx,0,rz);g.add(f)};
+    g.add(mesh(new T.CapsuleGeometry(.082,.5,8,22),rot,0,-.4,0));const b=mesh(new T.TorusGeometry(.066,.022,10,28),rot,0,-.075,0);b.rotation.x=PI/2;g.add(b,kugel(.058,haut,0,-.01,0,.95,1.05,.72));
+    if(mitLupe){
+      for(let i=0;i<4;i++)finger(-s*.012,-.036+.026*i,.05,.052,0,PI/2);finger(s*.045,.03,.035,.035,-.3,s*.5);
+      const r=mesh(new T.TorusGeometry(.105,.0135,14,48),mat('#3a2a20',.35),0,.225,.0),gl=mesh(new T.CircleGeometry(.1,40),new T.MeshStandardMaterial({color:'#dff1ff',transparent:true,opacity:.13,roughness:.05}),0,.225,0),bl=mesh(new T.TorusGeometry(.08,.0045,6,20,.9),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.75}),0,.225,.004);bl.rotation.z=1.7;
+      g.add(r,gl,bl,mesh(new T.CapsuleGeometry(.0165,.15,6,14),mat('#8a5a3c',.5),0,.03,.012));
+    }else{for(let i=0;i<4;i++)finger(-.039+.026*i,.075-.006*Math.abs(i-1.4),0,.05,0,(1.5-i)*.09);finger(-s*.062,.02,.01,.035,0,s*.75)}
+    const h=new T.Group();h.add(g);h.userData={x:s*.6,y:-2,z:0,k:1};hs.add(h);return h};
+  const HL=arm(1,true),HR=arm(1,false),HO=arm(-1,false);
+  /* Lage im Bild: x und y von -1 bis 1, Drehung, Größe */
+  const WEG=[.7,-2.4,.3,1],HAND={normal:[[.8,-1.0,.3,.82],WEG,WEG],mitte:[[.2,-.98,.22,.85],WEG,WEG],lupe:[[.0,-.98,.0,1.95],WEG,WEG],winken:[WEG,[.68,-.62,.12,.95],WEG],jubel:[WEG,[.74,-.6,-.12,.88],[-.74,-.6,.12,.88]],aus:[WEG,WEG,WEG]};
+  let hand='normal';
+  function haende(dt,geht){
+    hc.aspect=cam.aspect;hc.updateProjectionMatrix();const H=Math.tan(21*PI/180),B=H*hc.aspect,q=1-Math.exp(-dt*6);
+    [HL,HR,HO].forEach((h,i)=>{const z=HAND[hand][i],u=h.userData;u.x+=(z[0]-u.x)*q;u.y+=(z[1]-u.y)*q;u.z+=(z[2]-u.z)*q;u.k+=(z[3]-u.k)*q;
+      const r=ruhig?0:1,wi=(hand==='winken'||hand==='jubel')&&i?r:0;
+      h.position.set(u.x*B+r*.006*Math.sin(zeit*1.3+i),u.y*H+r*(.006*Math.sin(zeit*1.9+i)+Math.min(1,geht)*.02*Math.abs(Math.sin(zeit*7)))+wi*(hand==='jubel'?.05*Math.abs(Math.sin(zeit*6)):0),-1);
+      h.rotation.z=u.z+wi*.22*Math.sin(zeit*8+i);h.scale.setScalar(u.k);h.visible=u.y>-2.2});
+  }
+
   /* ---------- Kamera ---------- */
-  let ziel={at:V(0,1,0),w:4,h:2.4,yaw:0,pitch:.1};const ist={at:V(0,1,0),d:8,yaw:0,pitch:.1};let zeit=0,hart=true;
+  let ziel={at:V(0,1,0),w:4,h:2.4,yaw:0,pitch:.1};const ist={at:V(0,1,0),d:8,yaw:0,pitch:.1,ich:0};/* Maditas Augenhöhe */const AUGE=1.2;let zeit=0,hart=true;
   const abstand=s=>{const v=Math.tan(cam.fov*PI/360);return Math.max(s.h/2/v,s.w/2/(v*cam.aspect))};
   const schau=(at,w,h,yaw=0,pitch=.1,schnitt=false)=>{ziel={at:V(...at),w,h,yaw,pitch};if(schnitt||ruhig)hart=true};
   const ANSICHT={
     start:[[-13.75,1.12,-.6],4.6,2.75,.0,.07],
     alarm:[[0,.98,0],3.4,2.5,0,.1],bleche:[[0,1.42,1.75],2.5,2.05,0,.1],
-    tatort:[[0,.66,.05],3.5,2.0,0,.52],
+    tatort:[[0,.84,-.05],3.6,2.15,0,.42],
     krumel:[[-.55,.87,-.42],.62,.46,.1,.75],faden:[[.13,.88,-.32],.46,.36,0,.8],glitzer:[[.68,.87,-.5],.75,.55,-.1,.75],stiefel:[[1.3,0,.66],.95,.75,0,1.0],zettel:[[-1.35,.09,.62],.62,.45,0,1.1],
     brett:[[-11.9,1.25,-1.2],3.0,2.15,-.06,.03],uhr:[[-11.9,1.42,-1.4],1.75,1.45,-.1,.0],buero:[[-11.85,1.1,-.7],3.7,2.4,-.05,.05],
-    reihe:[[0,1.02,1.4],4.75,2.7,0,.07],
+    reihe:[[0,1.18,1.4],4.75,2.7,0,.07],
     frank:[[16,1.0,0],3.5,2.3,0,.09],matte:[[16,.95,-.85],2.6,1.5,.25,.3],sohle:[[15.05,.6,.75],1.25,1.0,.0,.03],
     maren:[[32.2,1.0,0],2.9,2.1,.1,.07],christiane:[[48,.88,0],3.2,2.0,0,.16],henk:[[64.3,1.05,-.2],3.9,2.4,0,.09],nils:[[64.3,1.2,-.2],3.7,2.65,0,.05],schuhe:[[64.86,.16,.45],1.0,.7,-.35,.3],
     fest:[[80,1.05,.2],5.6,2.9,0,.1],frankfest:[[80,.95,.9],2.9,2.0,0,.12]
   };
-  const zeig=(n,schnitt)=>schau(...ANSICHT[n],schnitt);
+  const ICH=new Set('start alarm buero brett reihe frank maren christiane henk nils fest frankfest'.split(' ')),NAH=new Set('krumel faden glitzer stiefel zettel'.split(' '));
+  const zeig=(n,schnitt)=>{schau(...ANSICHT[n],schnitt);ziel.ich=ICH.has(n)?1:0;hand=NAH.has(n)?'lupe':n==='tatort'?'mitte':ICH.has(n)&&n!=='brett'?'normal':'aus'};
 
   /* ---------- Bewegungs-Abläufe ---------- */
   const laeufe=new Set(),lauf=(dauer,fn,ende)=>{const l={t:0,dauer,fn,ende};laeufe.add(l);return l};
@@ -226,7 +250,8 @@ X.welt=function(canvas){
     const q=hart?1:1-Math.exp(-dt*3.2);hart=false;
     ist.at.lerp(ziel.at,q);const d=abstand(ziel);ist.d+=(d-ist.d)*q;ist.yaw+=(ziel.yaw-ist.yaw)*q;ist.pitch+=(ziel.pitch-ist.pitch)*q;
     const y=ist.yaw+(ruhig?0:.035*Math.sin(zeit*.35)),p=ist.pitch;
-    cam.position.set(ist.at.x+Math.sin(y)*Math.cos(p)*ist.d,Math.max(.12,ist.at.y+Math.sin(p)*ist.d),ist.at.z+Math.cos(y)*Math.cos(p)*ist.d);cam.lookAt(ist.at);
+    const geht=ist.at.distanceTo(ziel.at)+Math.abs(d-ist.d);ist.ich+=((ziel.ich||0)-ist.ich)*q;
+    cam.position.set(ist.at.x+Math.sin(y)*Math.cos(p)*ist.d,Math.max(.12,ist.at.y+Math.sin(p)*ist.d),ist.at.z+Math.cos(y)*Math.cos(p)*ist.d);cam.position.y+=(AUGE-cam.position.y)*ist.ich+(ruhig?0:ist.ich*Math.min(1,geht)*.03*Math.sin(zeit*9));cam.lookAt(ist.at);haende(dt,geht);
     const nah=Math.max(0,ist.d-7);sz.fog.near=11+nah;sz.fog.far=34+nah;
     so.position.set(ist.at.x-3.4,7,ist.at.z+6);so.target.position.set(ist.at.x,.5,ist.at.z);rl.position.set(ist.at.x+4,4,ist.at.z-5);rl.target.position.copy(so.target.position);wl.position.set(ist.at.x+1.2,2.5,-1.2);
     mond.position.set(ist.at.x+9,13.5,-40);
@@ -235,7 +260,7 @@ X.welt=function(canvas){
     if(NF){for(let i=0;i<NF;i++){fp[i*3+1]-=dt*(.35+.2*(i%3));fp[i*3]+=dt*.12*Math.sin(zeit+i);if(fp[i*3+1]<0)fp[i*3+1]=6}fg.attributes.position.needsUpdate=true;fl.position.set(ist.at.x,0,ist.at.z)}
     if(km.visible&&NK){const o=new T.Object3D();kd.forEach((k,i)=>{const yy=4-((zeit*k[4]*.8+k[1])%4);o.position.set(80+k[0]+.2*Math.sin(zeit+k[3]),yy,.6+k[2]);o.rotation.set(zeit*2+k[3],zeit*3*k[4],k[3]);o.updateMatrix();km.setMatrixAt(i,o.matrix)});km.instanceMatrix.needsUpdate=true}
     for(const l of[...laeufe]){l.t+=dt;const u=Math.min(1,l.t/l.dauer);l.fn(u);if(u>=1){laeufe.delete(l);l.ende?.()}}
-    R.render(sz,cam);X.nachBild?.();
+    R.render(sz,cam);R.autoClear=false;R.clearDepth();R.render(hs,hc);R.autoClear=true;X.nachBild?.();
   }
 
   /* ---------- Kleine Bilder ---------- */
@@ -267,6 +292,7 @@ X.welt=function(canvas){
     brett(m){bz.visible=nadel.visible=m==='zettel';uh.visible=m==='uhr'},
     uhr(a,b,dauer=2.4){if(b===undefined||a===b)return uh.userData.stell(a);lauf(dauer,u=>uh.userData.stell(a+(b-a)*u,a))},
     konfetti(an){km.visible=an&&NK>0},
+    hand(n){hand=n},
     messen,info:()=>R.info.render};
 };
 }

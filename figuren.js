@@ -27,7 +27,7 @@ function schmelze(wurzel,tabu=new Set()){
 /* Wer wie aussieht. Größen in Metern. */
 const AUSSEHEN={
   madita:{skin:'#f6cfae',hair:'#eba75c',brow:'#c98645',eye:'#4f86a8',st:'offen',shirt:'#e23a2e',hose:'#3f5f94',schuh:'#7a4a2c',bein:.36,rumpf:.42,kopf:1.03,kind:1,schal:'#ffc83d',ex:'lupe'},
-  linus:{skin:'#c69570',hair:'#1d1512',eye:'#432818',st:'kurz',shirt:'#2f8f4e',hose:'#3a527c',schuh:'#e9e6df',bein:.56,rumpf:.52,lippenfarbe:'#8f4a3c',ex:'kragen'},
+  linus:{skin:'#b07c57',hair:'#2a1b15',eye:'#432818',st:'kraus',shirt:'#2f8f4e',hose:'#3a527c',schuh:'#e9e6df',bein:.56,rumpf:.52,lippenfarbe:'#7f4034',ex:'kragen'},
   regina:{skin:'#f3cdae',hair:'#a6abb1',brow:'#8b9096',eye:'#5b7f5e',st:'dutt',shirt:'#c0392b',hose:'#6c4a52',schuh:'#5a3a34',bein:.5,rumpf:.52,ex:'schuerze',lippe:'#b5423f'},
   frank:{skin:'#f2c4a4',hair:'#8e959d',brow:'#8e959d',eye:'#4a7fb0',st:'glatze',brille:1,shirt:'#1e5fae',hose:'#5d6166',schuh:'#e8b21c',bein:.5,rumpf:.56,breit:1.3,ex:'schweden',stiefel:1},
   henk:{skin:'#f3cba8',hair:'#9a6a3a',eye:'#5a7a4a',st:'muetze',shirt:'#d88a1e',hose:'#5b6b46',schuh:'#5a4030',bein:.55,rumpf:.54,ex:'topf'},
@@ -93,6 +93,16 @@ function haare(o){
     if(st==='kurz')for(let i=0;i<9;i++){const a=-.8+i*.2;s([[a*.7+.12,1.15,1.05],[a+.06,.85,1.12],[a,.52+.04*Math.sin(i*2),1.07]],.042,.006,.6)}
     for(const e of[-1,1])s([[e*1.25,.65,1.06],[e*1.32,.25,1.07],[e*1.34,-.06,1.03]],.03,.006,.45);
   }
+  if(st==='kraus'){ // viele kleine Kringel
+    G.push(kappe(1.6,-.72,1.07));
+    const N=860;for(let i=0;i<N;i++){
+      const y=1-2*(i+.5)/N,el=Math.asin(y),az=((i*2.39996)%(2*PI)+2*PI)%(2*PI)-PI,b=Math.abs(az);
+      const rand=b<.95?.45-.04*Math.cos(az*3):b<1.35?.47-(b-.95)*1.28:b<1.75?-.04:-.04-(b-1.75)*.75;
+      if(el<rand)continue;
+      const t=new T.TorusGeometry(.0175+.004*Math.sin(i*1.7),.0088,5,9);t.rotateX(i*1.3);t.rotateY(i*2.1);
+      const p=punkt(az,el,1.105+.035*Math.max(0,y)+.012*Math.sin(i*4.7));t.translate(p.x,p.y,p.z);t.deleteAttribute('uv');G.push(t);
+    }
+  }
   if(st==='offen'){
     G.push(kappe(1.8,-.72,1.1),vorhang({len:.52,auf:.98,weit:.065}));
     /* Seitenscheitel, weich zur Seite gekämmt */
@@ -117,7 +127,7 @@ function haare(o){
     for(let i=0;i<3;i++){const t=new T.TorusGeometry(.075-.02*i,.026,10,26);t.rotateX(PI/2);t.translate(0,.33+.035*i,-.06);t.deleteAttribute('uv');G.push(t)}
   }
   const g=T.mergeGeometries(G.map(x=>{const y=x.index?x.toNonIndexed():x;y.deleteAttribute('uv');return y}));
-  const h=mesh(g,new T.MeshStandardMaterial({color:o.hair,roughness:.5,side:T.DoubleSide}));
+  const h=mesh(g,new T.MeshStandardMaterial({color:o.hair,roughness:o.st==='kraus'?.85:.5,side:T.DoubleSide}));
   return h;
 }
 
@@ -136,7 +146,7 @@ function gesicht(kopf,o){
     an(a,s*.36,.03,.985);f.augen.push(blick);f.lider.push(lid);
     const br=mesh(new T.TorusGeometry(.055,.0095,8,16,PI*.55),mat(o.brow||o.hair,.8));br.geometry=br.geometry.clone();br.geometry.rotateZ(PI*.225);br.geometry.translate(0,-.05,0);br.scale.set(1.05,.7,.8);br.castShadow=false;
     an(br,s*.37,.335,1.02);br.userData.y=br.position.y;br.userData.s=s;f.brauen.push(br);
-    const wa=kugel(.05,new T.MeshStandardMaterial({color:o.ex==='kragen'?'#d9735a':'#f08a7c',transparent:true,opacity:.42,roughness:1}),0,0,0,1,.75,.12);wa.castShadow=false;an(wa,s*.62,-.3,1.0);
+    const wa=kugel(.05,new T.MeshStandardMaterial({color:o.ex==='kragen'?'#c9624a':'#f08a7c',transparent:true,opacity:.42,roughness:1}),0,0,0,1,.75,.12);wa.castShadow=false;an(wa,s*.62,-.3,1.0);
     const ohr=kugel(.055,mat(o.skin,.6),s*.27,-.01,-.01,.5,1,.75);kopf.add(ohr);
   }
   an(kugel(.03,mat(o.skin,.55),0,0,0,1,.95,.95),0,-.13,1.03);
