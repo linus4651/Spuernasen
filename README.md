@@ -4,7 +4,7 @@
 
 ## Spielen
 
-`index.html` im Browser öffnen. Die anderen Dateien müssen im selben Ordner liegen. Zum Vorlesen wird die Stimme des Geräts benutzt.
+`index.html` im Browser öffnen. Die anderen Dateien und der Ordner `ton` müssen daneben liegen.
 
 ## Dateien
 
@@ -13,4 +13,8 @@
 - `figuren.js`: die Personen (Haare, Kleidung, Gesichter, Posen)
 - `szenen.js`: Schrebergarten, Schauplätze und Kamera
 - `stimme.js`: Vorlesen und Töne
+- `ton/`: die Aufnahmen aller Sätze. Der Dateiname ist eine Prüfsumme aus Sprecher und Text. Wird ein Text geändert, braucht er eine neue Aufnahme, bis dahin spricht die Stimme des Geräts.
+- `werkzeug/aufnahmen.py`: erzeugt die Aufnahmen neu
 - `three.min.js`: 3D-Bibliothek [three.js](https://threejs.org) (MIT-Lizenz)
+
+Alle Stimmen sind computererzeugt, mit [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (Modell unter OpenRAIL-M).

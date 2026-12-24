@@ -50,10 +50,10 @@ function blech(){
 }
 const teller=()=>gruppe(mesh(new T.LatheGeometry([[0,0],[.16,0],[.2,.012],[.3,.045],[.305,.055],[.2,.028],[0,.02]].map(p=>new T.Vector2(...p)),48),mat('#fdfdfb',.25)),(()=>{const r=mesh(new T.TorusGeometry(.262,.007,8,48),mat('#c0392b',.3),0,.041,0);r.rotation.x=PI/2;return r})());
 function kruemel(n=16,w=.16){const g=new T.Group();for(let i=0;i<n;i++){const s=.008+zufall()*.02,k=mesh(new T.SphereGeometry(s,6,5),mat(i%3?'#c98f4c':'#8a5426',.95),(zufall()-.5)*w*2,s*.5,(zufall()-.5)*w);k.rotation.set(zufall()*3,zufall()*3,0);g.add(k)}return g}
-function haar(farbe='#8b929a',lang=0){
-  const g=new T.Group(),n=lang?1:1;
-  for(let i=0;i<n;i++){const p=lang?[[-.3,.02,.1],[-.12,.03,-.12],[.08,.03,.1],[.26,.03,-.08],[.42,.02,.06]]:[[-.11,.015,.02],[-.04,.05,-.02],[.05,.045,.0],[.11,.012,.04]];
-    g.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>V(...q))),40,.0065,8),mat(farbe,.35)))}
+function faden(){ // grauer Wollfaden mit Fusseln
+  const g=new T.Group(),m=mat('#7f868e',1),c=new T.CatmullRomCurve3([[-.15,.012,.03],[-.09,.02,-.035],[-.01,.03,-.02],[.03,.035,.035],[-.02,.04,.05],[-.045,.03,.01],[.03,.025,-.04],[.1,.02,-.02],[.15,.012,.035]].map(q=>V(...q)));
+  g.add(mesh(new T.TubeGeometry(c,90,.0085,8),m));
+  for(let i=0;i<70;i++){const p=c.getPoint(i/70),f=mesh(new T.CylinderGeometry(.0011,.0011,.032+zufall()*.02,4),mat('#a9afb6',1),p.x,p.y,p.z);f.rotation.set(zufall()*6,zufall()*6,zufall()*6);f.castShadow=false;g.add(f)}
   return g;
 }
 function glitzer(n=70,w=.3){const g=new T.Group(),cs=['#ffc83d','#ff6fb5','#6fe3ff','#a8ff9a','#ffffff'];for(let i=0;i<n;i++){const s=mesh(new T.CircleGeometry(.008+zufall()*.007,6),mat(cs[i%5],.15,{metalness:.35,emissive:cs[i%5],emissiveIntensity:.45,side:T.DoubleSide}),(zufall()-.5)*w*2,.006+zufall()*.006,(zufall()-.5)*w);s.rotation.set(-PI/2+(zufall()-.5)*.8,(zufall()-.5)*.8,0);s.castShadow=false;g.add(s)}return g}
@@ -159,7 +159,7 @@ X.welt=function(canvas){
   setz(lichterkette(-3.6,3.6,2.75,-1.9,20),0,0,0);setz(schneemann(),-3.0,0,-1.5,.35);
   const ti=setz(tisch(2.3,1.0),0,0,-.55),tl=setz(teller(),0,.86,-.6);
   const spur={};
-  spur.krumel=setz(kruemel(22,.17),-.55,.862,-.42);spur.haar=setz(haar(),.14,.9,-.42,.3);spur.glitzer=setz(glitzer(),.68,.862,-.5);
+  spur.krumel=setz(kruemel(22,.17),-.55,.862,-.42);spur.faden=setz(faden(),.13,.865,-.32,.3);spur.glitzer=setz(glitzer(),.68,.862,-.5);
   spur.stiefel=gruppe();for(let i=0;i<4;i++){const a=abdruck(.86);a.position.set(1.15+i*.33,.012,.62+(i%2?-.17:.17)-i*.05);a.rotation.z=-1.25;spur.stiefel.add(a)}sz.add(spur.stiefel);
   spur.zettel=zettel(.46);spur.zettel.rotation.set(-PI/2+.25,0,.25);spur.zettel.position.set(-1.35,.085,.62);sz.add(spur.zettel);
   /* 4 Bleche mit je 6 Plätzchen, zum Mitzählen */
@@ -204,7 +204,7 @@ X.welt=function(canvas){
     start:[[-13.75,1.12,-.6],4.6,2.75,.0,.07],
     alarm:[[0,.98,0],3.4,2.5,0,.1],bleche:[[0,1.42,1.75],2.5,2.05,0,.1],
     tatort:[[0,.66,.05],3.5,2.0,0,.52],
-    krumel:[[-.55,.87,-.42],.62,.46,.1,.75],haar:[[.14,.9,-.42],.42,.34,0,.75],glitzer:[[.68,.87,-.5],.75,.55,-.1,.75],stiefel:[[1.3,0,.66],.95,.75,0,1.0],zettel:[[-1.35,.09,.62],.62,.45,0,1.1],
+    krumel:[[-.55,.87,-.42],.62,.46,.1,.75],faden:[[.13,.88,-.32],.46,.36,0,.8],glitzer:[[.68,.87,-.5],.75,.55,-.1,.75],stiefel:[[1.3,0,.66],.95,.75,0,1.0],zettel:[[-1.35,.09,.62],.62,.45,0,1.1],
     brett:[[-11.9,1.25,-1.2],3.0,2.15,-.06,.03],uhr:[[-11.9,1.42,-1.4],1.75,1.45,-.1,.0],buero:[[-11.85,1.1,-.7],3.7,2.4,-.05,.05],
     reihe:[[0,1.02,1.4],4.75,2.7,0,.07],
     frank:[[16,1.0,0],3.5,2.3,0,.09],matte:[[16,.95,-.85],2.6,1.5,.25,.3],sohle:[[15.05,.6,.75],1.25,1.0,.0,.03],
@@ -250,7 +250,7 @@ X.welt=function(canvas){
   R.setPixelRatio(1);R.setSize(220,220,false);
   const HG={madita:'#ffe3a1',linus:'#bfe6cf',regina:'#f7cfc9',frank:'#c6dcf6',henk:'#f8dcae',maren:'#d3d2ee',christiane:'#fbd0e2',nils:'#cfe0e6'};
   for(const k in HG){const f=F[k],o=f.o;f.setPose('ruhe');for(let i=0;i<20;i++)X.bewege(f,.05,true);f.lider.forEach(l=>l.visible=false);if(f.lupe)f.lupe.visible=false;const y=o.bein+o.rumpf+.05+.2;knips(k,f.g,[0,y,0],o.st==='lang'?.98:.86,{bg:HG[k],yaw:-.18,pitch:.03})}
-  knips('krumel',kruemel(20,.13),[0,.01,0],.34,{pitch:.8,bg:'#a56b43'});knips('haar',haar(),[0,.02,0],.3,{pitch:.9,bg:'#c98d63'});knips('haarBraun',haar('#7a4422'),[0,.02,0],.3,{pitch:.9,bg:'#f0d2b8'});knips('haarLang',haar('#17100d',1),[.05,.02,0],.86,{pitch:.9,bg:'#f0d2b8'});
+  knips('krumel',kruemel(20,.13),[0,.01,0],.34,{pitch:.8,bg:'#a56b43'});knips('faden',faden(),[0,.02,0],.32,{pitch:.95,bg:'#d9b48c'});knips('muetzeGrau',X.kappen.schieber(),[0,.03,.05],.84,{yaw:-.5,pitch:.25,bg:'#f0d2b8'});knips('muetzeGruen',X.kappen.base(),[0,.12,.07],.86,{yaw:-.5,pitch:.2,bg:'#f0d2b8'});knips('muetzeRot',X.kappen.bommel(),[0,.18,0],.92,{yaw:-.4,pitch:.15,bg:'#f0d2b8'});
   knips('glitzer',glitzer(110,.22),[0,0,0],.4,{pitch:.95,bg:'#6d4a8a'});{const g=gruppe(abdruck(1));knips('stiefel',g,[0,0,0],.62,{pitch:1.45,bg:'#eef4ff'})}knips('zettel',gruppe(zettel(.5)),[0,0,0],.56,{bg:'#8a5a3c'});knips('matte',haengematte(),[0,.85,0],3.3,{pitch:.18,yaw:.35,bg:'#5a78b5'});
   knips('keks',(()=>{const g=gruppe();KEKSFORM.forEach((k,i)=>{const q=keks(k);q.position.set((i-1)*.15,.02*i,(i%2)*.1);g.add(q)});return g})(),[0,.02,.03],.48,{pitch:.95,bg:'#fff3d6'});
   {const g=gruppe();const b=F.frank;b.setPose('sohle');for(let i=0;i<40;i++)X.bewege(b,.05,true);knips('sohle',b.g,[-.14,.6,.6],.62,{bg:'#c6dcf6'})}

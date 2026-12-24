@@ -27,9 +27,9 @@ function schmelze(wurzel,tabu=new Set()){
 /* Wer wie aussieht. Größen in Metern. */
 const AUSSEHEN={
   madita:{skin:'#f6cfae',hair:'#eba75c',brow:'#c98645',eye:'#4f86a8',st:'offen',shirt:'#e23a2e',hose:'#3f5f94',schuh:'#7a4a2c',bein:.36,rumpf:.42,kopf:1.03,kind:1,schal:'#ffc83d',ex:'lupe'},
-  linus:{skin:'#7b4d30',hair:'#17110f',eye:'#3a2213',st:'kurz',shirt:'#2f8f4e',hose:'#3a527c',schuh:'#e9e6df',bein:.56,rumpf:.52,schal:'#5fb7d9'},
-  regina:{skin:'#f3cdae',hair:'#d8c7a6',eye:'#5b7f5e',st:'dutt',shirt:'#c0392b',hose:'#6c4a52',schuh:'#5a3a34',bein:.5,rumpf:.52,ex:'schuerze',lippe:'#b5423f'},
-  frank:{skin:'#f2c4a4',hair:'#8e959d',brow:'#7d848c',eye:'#4a7fb0',st:'kurz',shirt:'#1e5fae',hose:'#5d6166',schuh:'#e8b21c',bein:.5,rumpf:.56,breit:1.3,ex:'schweden',stiefel:1},
+  linus:{skin:'#c69570',hair:'#1d1512',eye:'#432818',st:'kurz',shirt:'#2f8f4e',hose:'#3a527c',schuh:'#e9e6df',bein:.56,rumpf:.52,lippenfarbe:'#8f4a3c',ex:'kragen'},
+  regina:{skin:'#f3cdae',hair:'#a6abb1',brow:'#8b9096',eye:'#5b7f5e',st:'dutt',shirt:'#c0392b',hose:'#6c4a52',schuh:'#5a3a34',bein:.5,rumpf:.52,ex:'schuerze',lippe:'#b5423f'},
+  frank:{skin:'#f2c4a4',hair:'#8e959d',brow:'#8e959d',eye:'#4a7fb0',st:'glatze',brille:1,shirt:'#1e5fae',hose:'#5d6166',schuh:'#e8b21c',bein:.5,rumpf:.56,breit:1.3,ex:'schweden',stiefel:1},
   henk:{skin:'#f3cba8',hair:'#9a6a3a',eye:'#5a7a4a',st:'muetze',shirt:'#d88a1e',hose:'#5b6b46',schuh:'#5a4030',bein:.55,rumpf:.54,ex:'topf'},
   maren:{skin:'#f1c7a6',hair:'#2c1d17',eye:'#5a3a22',st:'lang',shirt:'#3b3f68',hose:'#2d2f3c',schuh:'#8b2f3a',bein:.55,rumpf:.52,ex:'stern',lippe:'#b9504e'},
   christiane:{skin:'#f1c5a2',hair:'#7a4c2b',eye:'#5e7d8c',st:'bob',shirt:'#d4508a',hose:'#4a4668',schuh:'#7c3f63',bein:.5,rumpf:.54,breit:1.25,ex:'glitzer',lippe:'#b8455f'},
@@ -111,6 +111,8 @@ function haare(o){
   if(st==='dutt'){
     G.push(kappe(1.72,-.68,1.08));
     for(const e of[-1,1])for(let i=0;i<5;i++){const d=i*.14;s([[e*(.05+d),.52+d*.12-.1*d,1.06],[e*(.35+d),.95-d*.2,1.11],[e*(.8+d),1.15-d*.5,1.09]],.045,.02,.5)}
+    /* Pony bis kurz über die Augenbrauen */
+    for(let i=0;i<11;i++){const a=-.8+i*.16;s([[a*.4,1.22,1.1],[a*.75,.95,1.2],[a*.98,.6,1.2],[a*1.05,.26+.05*a*a+.025*Math.sin(i*2.3),1.15]],.066,.026,.5)}
     const b=new T.SphereGeometry(.105,28,20);b.scale(1,.85,1);b.translate(0,.36,-.06);b.deleteAttribute('uv');G.push(b);
     for(let i=0;i<3;i++){const t=new T.TorusGeometry(.075-.02*i,.026,10,26);t.rotateX(PI/2);t.translate(0,.33+.035*i,-.06);t.deleteAttribute('uv');G.push(t)}
   }
@@ -134,11 +136,11 @@ function gesicht(kopf,o){
     an(a,s*.36,.03,.985);f.augen.push(blick);f.lider.push(lid);
     const br=mesh(new T.TorusGeometry(.055,.0095,8,16,PI*.55),mat(o.brow||o.hair,.8));br.geometry=br.geometry.clone();br.geometry.rotateZ(PI*.225);br.geometry.translate(0,-.05,0);br.scale.set(1.05,.7,.8);br.castShadow=false;
     an(br,s*.37,.335,1.02);br.userData.y=br.position.y;br.userData.s=s;f.brauen.push(br);
-    const wa=kugel(.05,new T.MeshStandardMaterial({color:o.skin==='#7b4d30'?'#a4523a':'#f08a7c',transparent:true,opacity:.42,roughness:1}),0,0,0,1,.75,.12);wa.castShadow=false;an(wa,s*.62,-.3,1.0);
+    const wa=kugel(.05,new T.MeshStandardMaterial({color:o.ex==='kragen'?'#d9735a':'#f08a7c',transparent:true,opacity:.42,roughness:1}),0,0,0,1,.75,.12);wa.castShadow=false;an(wa,s*.62,-.3,1.0);
     const ohr=kugel(.055,mat(o.skin,.6),s*.27,-.01,-.01,.5,1,.75);kopf.add(ohr);
   }
   an(kugel(.03,mat(o.skin,.55),0,0,0,1,.95,.95),0,-.13,1.03);
-  const lach=mesh(new T.TorusGeometry(.066,.0085,8,24,PI*.62),mat(o.lippe||(o.skin==='#7b4d30'?'#4a211b':'#a8453c'),.5));
+  const lach=mesh(new T.TorusGeometry(.066,.0085,8,24,PI*.62),mat(o.lippe||o.lippenfarbe||'#a8453c',.5));
   lach.geometry.rotateZ(PI*1.19);lach.geometry.translate(0,.045,0);lach.castShadow=false;an(lach,0,-.47,1.025);
   const mund=new T.Group(),loch=kugel(.05,mat('#5a1518',.5),0,0,0,1,1,.35);
   mund.add(loch,kugel(.03,mat('#e0635f',.5),0,-.024,.008,1,.55,.35),kugel(.032,mat('#ffffff',.3),0,.03,.008,1,.3,.3));
@@ -214,7 +216,7 @@ function figur(k){
   /* Kopf */
   const kp=new T.Group();kp.position.y=h+.05;r.add(kp);J.kopf=kp;
   const ks=new T.Group();ks.position.y=.27*(o.kopf||.97);ks.scale.setScalar(o.kopf||.97);kp.add(ks);
-  ks.add(mesh(kopfGeo(),haut),haare(o));f.g3=ks;Object.assign(f,gesicht(ks,o));
+  ks.add(mesh(kopfGeo(),haut));if(o.st!=='glatze')ks.add(haare(o));f.g3=ks;Object.assign(f,gesicht(ks,o));
 
   /* Kleidung und Dinge, an denen man die Person erkennt */
   if(o.schal){
@@ -255,6 +257,15 @@ function figur(k){
     const c=mat('#2f8f4e',.8),kg=new T.SphereGeometry(.305,32,16,0,2*PI,0,1.42);kg.scale(.97,1.02,.98);const m=mesh(kg,new T.MeshStandardMaterial({color:'#2f8f4e',roughness:.8,side:T.DoubleSide}),0,.045,-.012);m.rotation.x=-.2;ks.add(m);
     const sh=mesh(new T.CylinderGeometry(.2,.2,.018,32,1,false,-PI/2,PI),c,0,.125,.21);sh.scale.set(1,1,.95);sh.rotation.x=.14;ks.add(sh,kugel(.022,c,0,.355,-.07));
   }
+  if(o.st==='glatze'){const m=kappen.schieber();m.position.set(0,.15,.0);m.rotation.x=-.06;ks.add(m)}
+  if(o.brille){
+    const g=new T.Group(),r=mat('#2f3238',.3,{metalness:.3});
+    for(const s of[-1,1]){const x=s*.097,ri=mesh(new T.TorusGeometry(.069,.0075,10,36),r,x,.012,.272);ri.scale.y=.92;ri.rotation.y=s*.2;
+      const gl=mesh(new T.CircleGeometry(.066,28),new T.MeshStandardMaterial({color:'#dff0ff',transparent:true,opacity:.14,roughness:.05}),x,.012,.272);gl.scale.y=.92;gl.rotation.y=s*.2;gl.castShadow=false;
+      const bu=mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(s*.163,.022,.26),new T.Vector3(s*.235,.025,.19),new T.Vector3(s*.272,.02,.02)]),12,.0065,8),r);g.add(ri,gl,bu)}
+    const st=mesh(new T.TorusGeometry(.03,.0065,8,16,PI*.8),r,0,.012,.282);st.rotation.z=PI*.1;g.add(st);ks.add(g);
+  }
+  if(o.ex==='kragen'){const k=mesh(new T.TorusGeometry(.082,.024,10,30),stoff,0,h-.012,0);k.rotation.x=PI/2;k.scale.z=1.3;r.add(k);}
   if(o.ex==='topf'){const t=window.Spuernasen.topf();t.scale.setScalar(.8);t.position.set(0,h*.42,.36);t.visible=false;r.add(t);f.topf=t}
   const fest=new Set([...Object.values(J),ks,...f.lider,...f.brauen,f.mund,f.lach,f.lupe,f.hoerer,f.topf].filter(Boolean));
   for(const t of[...Object.values(J),ks])schmelze(t,fest);
@@ -264,6 +275,26 @@ function figur(k){
   g.visible=false;return f;
 }
 function stern(a,b,n=5){const s=new T.Shape();for(let i=0;i<n*2;i++){const r=i%2?b:a,w=PI/2+i*PI/n;s[i?'lineTo':'moveTo'](Math.cos(w)*r,Math.sin(w)*r)}s.closePath();return s}
+
+/* Mützen, einzeln auch als kleine Bilder im Rätsel */
+const tweed=(()=>{let t;return()=>{if(t)return t;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#858b93';g.fillRect(0,0,128,128);g.lineWidth=2.5;for(let y=-16;y<144;y+=8)for(let x=0;x<128;x+=16){g.strokeStyle=(x/16)%2?'#6b717a':'#a3a9b0';g.beginPath();g.moveTo(x,y);g.lineTo(x+8,y+8);g.lineTo(x+16,y);g.stroke()}t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,3);return t}})();
+const kappen={
+  schieber(){
+    const g=new T.Group(),m=new T.MeshStandardMaterial({map:tweed(),roughness:1,side:T.DoubleSide}),d=mat('#666c75',1);
+    /* flacher, nach vorne gezogener Deckel */
+    const k=new T.SphereGeometry(1,44,24,0,2*PI,0,1.75),p=k.attributes.position;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),v=Math.max(0,z);p.setXYZ(i,x*(.318-.02*v),y*(.17-.045*v)+.012*Math.sin(Math.atan2(x,z)*8)*Math.max(0,y),z*(.305+.055*v)+.012)}
+    k.computeVertexNormals();g.add(mesh(k,m,0,.0,0));
+    const s=mesh(new T.CylinderGeometry(.205,.215,.022,36,1,false,-PI/2,PI),m,0,-.022,.2);s.scale.z=.95;s.rotation.x=.24;g.add(s);
+    const b=mesh(new T.TorusGeometry(.283,.018,8,44),d,0,-.03,-.004);b.rotation.x=PI/2;b.scale.y=.97;g.add(b,kugel(.02,d,0,.168,.0,1,.5,1));return g},
+  base(){
+    const g=new T.Group(),c=mat('#2f8f4e',.8),kg=new T.SphereGeometry(.305,32,16,0,2*PI,0,1.42);kg.scale(.97,1.02,.98);
+    const sh=mesh(new T.CylinderGeometry(.2,.2,.018,32,1,false,-PI/2,PI),c,0,.05,.25);sh.rotation.x=.14;
+    g.add(mesh(kg,new T.MeshStandardMaterial({color:'#2f8f4e',roughness:.8,side:T.DoubleSide})),sh,kugel(.022,c,0,.31,0));return g},
+  bommel(){
+    const g=new T.Group(),r=mat('#d8362b',.95),w=mat('#fbf6ec',.95),kg=new T.SphereGeometry(.3,36,18,0,2*PI,0,1.5);kg.scale(1,1.12,1);
+    const b=mesh(new T.TorusGeometry(.285,.05,12,44),w,0,.02,0);b.rotation.x=PI/2;g.add(mesh(kg,r),b);for(let i=0;i<26;i++){const a=i*2.4,q=1-2*(i+.5)/26,s=Math.sqrt(1-q*q);g.add(kugel(.045,w,Math.cos(a)*s*.06,.39+q*.06,Math.sin(a)*s*.06))}return g}
+};
 
 /* Bewegung: Atmen, Blinzeln, Sprechen und weicher Wechsel zwischen den Posen */
 function bewege(f,dt,ruhig){
@@ -289,5 +320,5 @@ function bewege(f,dt,ruhig){
   f.mund.visible=auf>0;f.lach.visible=!auf;f.mund.scale.set(p.froh?1.25:(p.sorge?.75:.95),auf||.1,1);
   f.brauen.forEach(b=>{b.position.y=b.userData.y+(p.sorge?.022:red*.008*Math.sin(t*4)+(p.froh?.015:0));b.rotation.z=p.sorge?b.userData.s*-.35:0});
 }
-window.Spuernasen={...window.Spuernasen,figur,bewege,mat,mesh,kugel,stern,AUSSEHEN,POSEN,straehne,schmelze};
+window.Spuernasen={...window.Spuernasen,figur,bewege,mat,mesh,kugel,stern,AUSSEHEN,POSEN,straehne,schmelze,kappen};
 }
