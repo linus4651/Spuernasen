@@ -29,11 +29,11 @@ const AUSSEHEN={
   madita:{skin:'#f6cfae',hair:'#eba75c',brow:'#c98645',eye:'#4f86a8',st:'offen',shirt:'#e23a2e',hose:'#3f5f94',schuh:'#7a4a2c',bein:.36,rumpf:.42,kopf:1.03,kind:1,schal:'#ffc83d',ex:'lupe'},
   linus:{skin:'#b07c57',hair:'#2a1b15',eye:'#432818',st:'kraus',shirt:'#2f8f4e',hose:'#3a527c',schuh:'#e9e6df',bein:.56,rumpf:.52,lippenfarbe:'#7f4034',ex:'kragen'},
   regina:{skin:'#f3cdae',hair:'#a6abb1',brow:'#8b9096',eye:'#5b7f5e',st:'dutt',shirt:'#c0392b',hose:'#6c4a52',schuh:'#5a3a34',bein:.5,rumpf:.52,ex:'schuerze',lippe:'#b5423f'},
-  frank:{skin:'#f2c4a4',hair:'#8e959d',brow:'#8e959d',eye:'#4a7fb0',st:'glatze',brille:1,shirt:'#1e5fae',hose:'#5d6166',schuh:'#e8b21c',bein:.5,rumpf:.56,breit:1.3,ex:'schweden',stiefel:1},
-  henk:{skin:'#f3cba8',hair:'#2e2019',eye:'#5a7a4a',st:'kurz',brille:'#6b4226',shirt:'#d88a1e',hose:'#5b6b46',schuh:'#5a4030',bein:.55,rumpf:.54,ex:'topf'},
+  frank:{skin:'#f2c4a4',hair:'#8e959d',brow:'#8e959d',eye:'#4a7fb0',st:'glatze',brille:1,bart:{dick:.09,lang:.05},shirt:'#1e5fae',hose:'#5d6166',schuh:'#e8b21c',bein:.5,rumpf:.56,breit:1.3,ex:'schweden',stiefel:1},
+  henk:{skin:'#f3cba8',hair:'#8a6038',eye:'#5a7a4a',st:'kurz',brille:'#6b4226',bart:{dick:.03,lang:0},shirt:'#d88a1e',hose:'#5b6b46',schuh:'#5a4030',bein:.55,rumpf:.54,ex:'topf'},
   maren:{skin:'#f1c7a6',hair:'#2c1d17',eye:'#5a3a22',st:'lang',shirt:'#3b3f68',hose:'#2d2f3c',schuh:'#8b2f3a',bein:.55,rumpf:.52,ex:'stern',lippe:'#b9504e'},
   christiane:{skin:'#f1c5a2',hair:'#7a4c2b',eye:'#5e7d8c',st:'bob',shirt:'#d4508a',hose:'#4a4668',schuh:'#7c3f63',bein:.5,rumpf:.54,breit:1.25,ex:'glitzer',lippe:'#b8455f'},
-  nils:{skin:'#f3cba8',hair:'#2b1e18',eye:'#5a6a3a',st:'zopf',shirt:'#5a7d8c',hose:'#39465c',schuh:'#ffffff',bein:.86,rumpf:.7,breit:1.05,turnschuh:1},
+  nils:{skin:'#f3cba8',hair:'#2b1e18',eye:'#5a6a3a',st:'zopf',bart:{dick:.06,lang:.03},shirt:'#5a7d8c',hose:'#39465c',schuh:'#ffffff',bein:.86,rumpf:.7,breit:1.05,turnschuh:1},
   kind1:{skin:'#e3b088',hair:'#3a2418',eye:'#3a2413',st:'kurz',shirt:'#f0b429',hose:'#4a6a8a',schuh:'#b23b2e',bein:.28,rumpf:.36,kopf:.98,kind:1},
   kind2:{skin:'#f5cfb0',hair:'#e6c56a',eye:'#4f86a8',st:'bob',shirt:'#4fae9a',hose:'#7a5a94',schuh:'#5a4030',bein:.28,rumpf:.36,kopf:.98,kind:1}
 };
@@ -139,6 +139,23 @@ function haare(o){
   return h;
 }
 
+/* Bart: liegt als Fell auf Wangen und Kinn, Mund bleibt frei. dick = wie weit er absteht, lang = Spitze am Kinn */
+function bart(o){
+  const{dick,lang}=o.bart,G=[],n=84,m=20,pos=[],idx=[],mix=(a,b,t)=>a+(b-a)*t,weich=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},A=1.38;
+  for(let i=0;i<=n;i++){
+    const az=(i/n*2-1)*A,b=Math.abs(az),ob=b<.62?mix(-.7,-.44,weich((b-.2)/.24)):mix(-.44,.06,weich((b-.62)/(A-.62))),un=mix(-1.32,-.42,weich((b-.35)/(A-.35)));
+    for(let j=0;j<=m;j++){
+      const v=j/m,el=mix(ob,un,v),rand=Math.min(1,Math.min(v,(1-v)*1.3)*6)*Math.min(1,(A-b)*7),f=.985+(.02+dick)*Math.sqrt(rand)+rand*.012*Math.sin(az*34+Math.sin(v*5+az*3)*1.2);
+      const p=punkt(az,el,f),k=lang*Math.exp(-az*az*5)*Math.sin(PI*Math.min(1,v*1.15))*rand;pos.push(p.x,p.y-k,p.z+k*.25);
+    }
+  }
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*(m+1)+j,b=a+1,c=a+m+1,d=c+1;idx.push(a,b,c,b,d,c)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();G.push(g.toNonIndexed());
+  /* Schnurrbart und Übergang neben dem Mund */
+  for(const e of[-1,1])for(let i=0;i<3;i++)G.push(straehne([[e*.015,-.275-i*.03,1.04],[e*.16,-.29-i*.035,1.07],[e*(.33-i*.02),-.4-i*.03,1.05],[e*(.41-i*.02),-.62,1.03]],.018+dick*.09,.005,.6).toNonIndexed());
+  G.forEach(x=>x.deleteAttribute('uv'));
+  return mesh(T.mergeGeometries(G),new T.MeshStandardMaterial({color:o.hair,roughness:.75,side:T.DoubleSide}));
+}
 function gesicht(kopf,o){
   const f={augen:[],lider:[],brauen:[]};
   const an=(ob,az,el,fa=1)=>{const p=punkt(az,el,fa);ob.position.copy(p);const d=new T.Vector3(Math.sin(az)*.8,Math.sin(el)*.35,Math.cos(az));ob.lookAt(p.clone().add(d));kopf.add(ob);return ob};
@@ -234,7 +251,7 @@ function figur(k){
   /* Kopf */
   const kp=new T.Group();kp.position.y=h+.05;r.add(kp);J.kopf=kp;
   const ks=new T.Group();ks.position.y=.27*(o.kopf||.97);ks.scale.setScalar(o.kopf||.97);kp.add(ks);
-  ks.add(mesh(kopfGeo(),haut));if(o.st!=='glatze')ks.add(haare(o));f.g3=ks;Object.assign(f,gesicht(ks,o));
+  ks.add(mesh(kopfGeo(),haut));if(o.st!=='glatze')ks.add(haare(o));f.g3=ks;Object.assign(f,gesicht(ks,o));if(o.bart)ks.add(bart(o));
 
   /* Kleidung und Dinge, an denen man die Person erkennt */
   if(o.schal){

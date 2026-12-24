@@ -29,7 +29,7 @@ const w=(n,...a)=>W?.[n]?.(...a),bild=(k,alt='')=>W?`<img src="${W.bilder[k]}" a
 /* ---------- Spielzustand ---------- */
 let angefangen=false,S={step:0,notes:[],found:[],heard:[],code:'',accuse:'',proof:[]},ton=true,bereit=false;
 const save=()=>{window.claude?.hot?.snapshot?.(()=>S)};
-const notizBild=t=>/Knallerbsen/.test(t)?'erbsen':/24 Plätzchen/.test(t)?'keks':/^Zimt/.test(t)?'krumel':/^Grauer Wollfaden/.test(t)?'faden':/^Glitzer/.test(t)?'glitzer':/^Stiefel/.test(t)?'stiefel':/^Zettel|GOD JUL/.test(t)?'zettel':/^Henk/.test(t)?'henk':/^Nils/.test(t)?'nils':/bis 15:30 Uhr Hörspiel/.test(t)?'uhr':/^Maren/.test(t)?'maren':/^Christiane/.test(t)?'christiane':/voller Schnee/.test(t)?'matte':/Elch-Sohle/.test(t)?'sohle':'frank';
+const notizBild=t=>/Knallerbsen/.test(t)?'erbsen':/2[14] Plätzchen/.test(t)?'keks':/^Zimt/.test(t)?'krumel':/^Grauer Wollfaden/.test(t)?'faden':/^Glitzer/.test(t)?'glitzer':/^Stiefel/.test(t)?'stiefel':/^Zettel|GOD JUL/.test(t)?'zettel':/^Henk/.test(t)?'henk':/^Nils/.test(t)?'nils':/bis 15:30 Uhr Hörspiel/.test(t)?'uhr':/^Maren/.test(t)?'maren':/^Christiane/.test(t)?'christiane':/voller Schnee|^Gelogen/.test(t)?'matte':/Elch-Sohle/.test(t)?'sohle':'frank';
 function note(t){if(!S.notes.includes(t))S.notes.push(t);drawNotes();save()}
 function drawNotes(){$('notes').innerHTML=S.notes.length?S.notes.map((t,i)=>`<button class="notiz" data-notiz="${i}">${bild(notizBild(t))}<span>${t}</span></button>`).join(''):'<p class="empty">Noch keine Spuren. Jede Spur, die ihr findet, landet hier.</p>'}
 
@@ -59,7 +59,7 @@ const weiter=(n,t)=>`<div class="row"><button class="btn weiter" data-go="${n}">
 function go(n){S.step=n;save();render();scrollTo({top:0,behavior:'smooth'})}
 
 /* Trennstellen für lange Wörter auf den Kacheln */
-const trenn=t=>t.replace('Bommelmütze','Bommel&shy;mütze').replace('Schiebermütze','Schieber&shy;mütze').replace('Hängematte','Hänge&shy;matte').replace('Wollfaden','Woll&shy;faden');
+const trenn=t=>t.replace('Bommelmütze','Bommel&shy;mütze').replace('Schiebermütze','Schieber&shy;mütze').replace('Hängematte','Hänge&shy;matte').replace('Wollfaden','Woll&shy;faden').replace('Turnschuhe','Turn&shy;schuhe');
 
 /* ---------- Texte ---------- */
 const spotInfo={
@@ -104,12 +104,12 @@ const chapters=[
   return `<h2>Kapitel 1: Alarm!</h2>
   ${talk('regina','Madita! Linus! Meine Plätzchen sind weg! Ich war nur kurz von 15:00 bis 15:30 Uhr Glühpunsch holen. Als ich zurückkam, war der Teller leer!',()=>{w('bleche',false);w('zeig','alarm')})}
   ${talk('regina','Ich hatte 4 Bleche gebacken, auf jedem Blech waren 6 Plätzchen.',()=>{w('bleche',true);w('zeig','bleche')})}
-  ${talk('linus','Madita, rechne mal: Wie viele Plätzchen sind verschwunden?')}
-  <div class="row">${[18,24,26,10].map(n=>`<button class="btn alt zahl" data-q1="${n}">${n}</button>`).join('')}</div><p class="msg" id="msg"></p>`},
+  ${talk('linus','Madita, rechne mal: Wie viele Plätzchen hat Regina gebacken?')}
+  <div class="row">${[18,24,26,10].map(n=>`<button class="btn alt zahl" data-q1="${n}">${n}</button>`).join('')}</div><p class="msg" id="msg"></p><div id="q1b"></div>`},
 /* 2 Tatort */()=>{
   w('stelle',[['linus',-.75,-1.4,.1,'denken']]);w('zeig','tatort',true);
   return `<h2>Kapitel 2: Der Tatort</h2>
-  ${talk('linus','Madita, nimm deine Lupe! Tippe auf die leuchtenden Fragezeichen im Bild und untersuche alle Spuren.')}
+  ${talk('linus','Madita, nimm deine Lupe! Fünf Spuren haben sich im Bild versteckt. Schau ganz genau hin und tippe sie an!')}
   <div id="rest"></div><p class="msg" id="msg"></p><div id="danach"></div>`},
 /* 3 Code */()=>{
   if(!GEHEIM.startsWith(S.code))S.code='';
@@ -131,7 +131,7 @@ const chapters=[
   ${talk('linus','Bevor wir jemanden beschuldigen, prüfen wir die Alibis. Die Plätzchen verschwanden zwischen 15:00 und 15:30 Uhr.')}
   ${erz('<b>Maren hat um 14:45 Uhr angefangen, ihr Hörspiel dauert 45 Minuten. Bis wann hat sie gehört?</b>',()=>w('zeig','uhr'))}
   <div class="bildwahl">${['15:00','15:15','15:30','16:00'].map(t=>`<button data-q5="${t}">${uhrBild(...t.split(':').map(Number))}${t} Uhr</button>`).join('')}</div>
-  <p class="msg" id="msg"></p><div id="q5b"></div>`},
+  <p class="msg" id="msg"></p><div id="q5b"></div><div id="q5c"></div>`},
 /* 6 Anklage */()=>{
   reihe();
   return `<h2>Kapitel 6: Wer war’s?</h2>
@@ -146,7 +146,7 @@ const chapters=[
   ${talk('linus','Pst, Madita! Hast du das Glöckchen gehört? Da liegt ein Päckchen im Schnee!',()=>{w('paeckchen',true,true);w('zeig','geschenk');X.klang('glocke')})}
   ${talk('linus','Da steht „Für Madita“ drauf! Das war bestimmt das Christkind! Und es sind Knallerbsen drin!',()=>{w('paeckchen',true,true);w('zeig','geschenk');note('Knallerbsen vom Christkind')})}
   ${warnung()}
-  ${talk('linus','Damit locken wir Frank heraus! Tippe auf den Schnee und wirf sie. Aber immer nur auf den Boden, nie auf Leute oder Tiere.',versteckSpiel)}
+  ${talk('linus','Damit locken wir Frank heraus! Triff immer den goldenen Kreis im Schnee! Und wirf nur auf den Boden, nie auf Leute oder Tiere.',versteckSpiel)}
   <div class="row"><button class="btn erbse" id="wurfBtn" hidden>${bild('erbsen')}Knallerbse werfen</button></div><div id="danach"></div>`},
 /* 8 Auflösung */()=>{
   const feier=p=>w('stelle',[['frank',79.6,.4,.1],['regina',80.5,.4,-.1],['linus',78.5,.55,.2,p],['maren',81.35,-.1,-.2,p],['christiane',82.2,.05,-.25,p],['henk',77.0,-.5,.3,p],['nils',81.7,-1.1,-.1,p],['kind1',81.75,1.15,-.3,p],['kind2',77.75,1.2,.3,p]]);
@@ -168,15 +168,20 @@ const chapters=[
 
 /* ---------- Knallerbsen ---------- */
 let wurf=null,gefunden=false;
-function wurfStart(feld,ziel,treffer,fertig){
+/* Ziele als Anteil des Bildes; ohne 3D zählt jeder Wurf */
+const RINGE=[[51,79],[33,73],[66,75],[43,79],[60,71]];
+const ringZeigen=()=>{const[x,y]=RINGE[wurf.n%RINGE.length],t=$('tipp');t.style.left=x+'%';t.style.top=y+'%';t.hidden=!W};
+function wurfStart(feld,ziel,treffer,fertig,ring){
   w('hand','werfen');if(wurf)return;
-  wurf={n:0,ziel,treffer,fertig};w('wurffeld',feld);$('wurfBtn').hidden=false;$('zaehler').hidden=false;$('tipp').hidden=!W;zaehlen();
+  wurf={n:0,ziel,treffer,fertig,ring:ring&&!!W};w('wurffeld',feld);$('wurfBtn').hidden=wurf.ring;$('zaehler').hidden=false;zaehlen();ringZeigen();
 }
 const zaehlen=()=>{$('zaehler').innerHTML=Array.from({length:wurf.ziel},(_,i)=>`<i class="${i<wurf.n?'an':''}"></i>`).join('')};
 const wurfEnde=()=>{wurf=null;$('zaehler').hidden=$('tipp').hidden=true;if($('wurfBtn'))$('wurfBtn').hidden=true};
 function werfen(nx,ny){
-  if(!wurf||!bereit)return;const s=wurf;$('tipp').hidden=true;
-  const los=()=>{X.knall();if(s!==wurf)return;s.n++;zaehlen();s.treffer(s.n);if(s.n===s.ziel)s.fertig()};
+  if(!wurf||!bereit)return;const s=wurf,t=$('tipp');let zaehlt=true;
+  if(s.ring){const r=$('buehne').getBoundingClientRect(),q=t.getBoundingClientRect();zaehlt=!t.hidden&&Math.hypot(r.left+(nx+1)/2*r.width-q.left-q.width/2,r.top+(1-ny)/2*r.height-q.top-q.height/2)<48}
+  if(zaehlt)t.hidden=true;
+  const los=()=>{X.knall();if(s!==wurf||!zaehlt)return;s.n++;zaehlen();if(s.ring&&s.n<s.ziel)ringZeigen();s.treffer(s.n);if(s.n===s.ziel)s.fertig()};
   W?W.wirf(nx,ny,los):los();
 }
 function versteckSpiel(){
@@ -184,7 +189,7 @@ function versteckSpiel(){
   wurfStart('versteck',5,n=>{if(n<5)w('erschrecken',n)},()=>{
     gefunden=true;wurfEnde();w('heraus');w('hand','normal');note('Frank mit Knallerbsen aus dem Versteck gelockt');Z=Z.slice(0,5);
     $('danach').innerHTML=talk('frank','Huch! Sind das etwa Knallerbsen? Wie lustig! Na gut, Madita, du hast mich gefunden!')+weiter(8,'Frank befragen');lies([Z[5]]);
-  });
+  },true);
 }
 
 function render(){
@@ -204,8 +209,15 @@ function say(t,good,{wer='linus',id='msg',klang=good?'gut':'falsch',danach,vor,s
 let nah=false;
 function tatort(){
   $('spots').innerHTML=Object.keys(spotInfo).map(k=>`<button class="spot" data-spot="${k}" aria-label="Spur untersuchen: ${spotInfo[k][0]}">?</button>`).join('');
-  nah=false;tatortStand();
+  nah=false;suchzeit=0;tatortStand();
 }
+/* Wer länger nichts findet, sieht eine Spur kurz leuchten */
+let suchzeit=0;
+setInterval(()=>{
+  if(S.step!==2||nah||!bereit||document.querySelector('.dran')||document.hidden)return;
+  if(++suchzeit<10)return;suchzeit=0;
+  const b=alle('.spot:not(.found)');if(b.length&&!b.some(x=>x.classList.contains('hilfe')))b[Math.floor(Math.random()*b.length)].classList.add('hilfe');
+},1000);
 function tatortStand(){
   const left=Object.keys(spotInfo).filter(k=>!S.found.includes(k)).length;
   alle('.spot').forEach(b=>{const f=S.found.includes(b.dataset.spot);b.classList.toggle('found',f);b.innerHTML=f?I.haken:'?'});
@@ -223,16 +235,18 @@ function verhoeren(k){
   Z=Z.slice(0,1);
   let h=ts.map((t,i)=>talk(k,t,()=>{if(i)w('zeig','schuhe');else ort(k)})).join('');
   if(k==='frank'){
-    note('Franks Hängematte ist voller Schnee – da lag niemand!');note('Frank trägt Gummistiefel mit Elch-Sohle und eine graue Schiebermütze');
-    h+=talk('linus','Psst, Madita … Franks Hängematte ist ja komplett voller Schnee. Da hat heute bestimmt niemand drin gelegen!',()=>w('zeig','matte'));
-    h+=talk('linus','Und guck mal seine Gummistiefel …',()=>{W?.F.frank.setPose('sohle');w('zeig','sohle')},'Und guck mal seine Gummistiefel. Da ist ja ein Elch drauf!');
+    note('Franks Hängematte ist voller Schnee');note('Frank trägt Gummistiefel mit Elch-Sohle und eine graue Schiebermütze');
+    h+=talk('linus','Psst, Madita … Schau dir Franks Hängematte mal ganz genau an. Fällt dir etwas auf?',()=>w('zeig','matte'));
+    h+=talk('linus','Und schau dir auch seine Gummistiefel ganz genau an!',()=>{W?.F.frank.setPose('sohle');w('zeig','sohle')});
   }
   $('said').innerHTML=h;alleGehoert();lies(Z.slice(1),()=>reihe());
 }
 
+const luegen=[['radio','Marens Radio','Nein, das stimmt. Christiane hat das Hörspiel auch gehört.'],['turnschuhe','Nils’ Turnschuhe','Nein, das stimmt. Nils trägt wirklich Turnschuhe.'],['matte','Franks Hängematte','Genau! Die Hängematte ist voller Schnee. Da hat heute niemand geschlafen!'],['glitzer','Christianes Glitzer','Nein, das stimmt. Christiane hat wirklich mit den Kindern gebastelt.']];
+
 /* ---------- Anklage ---------- */
 const why={henk:'Henk war mit Nils am Kompost, Nils bestätigt das.',nils:'Nils war mit Henk am Kompost und trägt Turnschuhe, keine Gummistiefel.',maren:'Maren hat bis 15:30 Uhr Hörspiel gehört, Christiane hat die Musik gehört. Und Maren trägt gar keine Mütze.',christiane:'Christiane hat mit den Kindern gebastelt, dafür gibt es viele Zeugen. Der Glitzer ist vom Basteln.'};
-const beweise=[['krumel','Zimt-Krümel',1],['faden','Grauer Wollfaden',1],['sohle','Stiefel mit Elch-Sohle',1],['matte','Hängematte voller Schnee',1],['glitzer','Glitzer auf dem Tisch',0]];
+const beweise=[['krumel','Zimt-Krümel',1],['faden','Grauer Wollfaden',1],['sohle','Stiefel mit Elch-Sohle',1],['matte','Hängematte voller Schnee',1],['glitzer','Glitzer auf dem Tisch',0],['turnschuhe','Turnschuhe',0]];
 function anklagen(k){
   S.accuse=k;save();alle('[data-acc]').forEach(b=>b.classList.toggle('pick',b.dataset.acc===k));$('proof').innerHTML='';
   if(k!=='frank'){say(`Hmm, eher nicht: ${why[k]} Versuch es noch einmal!`,0,{vor:()=>{ort(k);if(W)W.F[k].nein=true},danach:()=>reihe()});return}
@@ -255,9 +269,13 @@ document.addEventListener('click',e=>{
   if(b.id==='wurfBtn'){werfen(Math.random()*1.2-.6,-.6);return}
   if(d.notiz){lies([{wer:'erz',text:S.notes[+d.notiz],el:b}]);return}
   if(d.go)return go(+d.go);
-  if(d.q1){if(d.q1==='24'){note('24 Plätzchen verschwunden, zwischen 15:00 und 15:30 Uhr');b.classList.add('ok');w('bleche',true);w('zeig','bleche');w('blecheHuepfen');say('Richtig! 4 × 6 = 24 Plätzchen.',1);$('msg').insertAdjacentHTML('afterend',weiter(2,'Zum Tatort'));alle('[data-q1]').forEach(x=>x.disabled=true)}
+  if(d.q1){if(d.q1==='24'){b.classList.add('ok');w('bleche',true);w('zeig','bleche');w('blecheHuepfen');alle('[data-q1]').forEach(x=>x.disabled=true);Z=Z.slice(0,3);
+      $('q1b').innerHTML=talk('linus','Ähm, Madita … 3 davon habe ich heimlich genascht. Wie viele Plätzchen hat der Dieb dann mitgenommen?',()=>w('zeig','alarm'))+`<div class="row">${[27,20,21,23].map(n=>`<button class="btn alt zahl" data-q2="${n}">${n}</button>`).join('')}</div><p class="msg" id="msgb"></p>`;
+      say('Richtig! 4 × 6 = 24 Plätzchen.',1,{danach:()=>lies([Z[3]])})}
     else{w('bleche',true);w('zeig','bleche');say('Hmm, nicht ganz. Tipp: 6 + 6 + 6 + 6 = ?',0)}return}
-  if(d.spot){if(nah)return;const k=d.spot,[t,txt,n]=spotInfo[k];if(!S.found.includes(k))S.found.push(k);note(n);nah=!!W;
+  if(d.q2){if(d.q2==='21'){note('21 Plätzchen verschwunden, zwischen 15:00 und 15:30 Uhr');b.classList.add('ok');alle('[data-q2]').forEach(x=>x.disabled=true);$('msgb').insertAdjacentHTML('afterend',weiter(2,'Zum Tatort'));say('Richtig! 24 weniger 3 sind 21. Der Dieb hat 21 Plätzchen!',1,{id:'msgb'})}
+    else say('Hmm, nicht ganz. Fang bei 24 an und zähle 3 zurück!',0,{id:'msgb'});return}
+  if(d.spot){if(nah)return;suchzeit=0;b.classList.remove('hilfe');const k=d.spot,[t,txt,n]=spotInfo[k];if(!S.found.includes(k))S.found.push(k);note(n);nah=!!W;
     say(`<b>${t}:</b> ${txt}`,1,{wer:'erz',klang:'fund',vor:()=>w('zeig',k),danach:()=>{if(S.step!==2)return;nah=false;w('zeig','tatort');if(!tatortStand())lies([{wer:'erz',text:'Alle Spuren gefunden! Ab ins Büro mit dem Zettel.',el:$('rest')}])}});tatortStand();return}
   if(d.abc){if(S.code.length>=GEHEIM.length)return;const c=GEHEIM[S.code.length],z=ABC.indexOf(c)+1;
     if(d.abc!==c){say(`Das ist das ${d.abc}, es hat die ${ABC.indexOf(d.abc)+1}. Such den Buchstaben mit der ${z}.`,0,{sag:[`Das ist das ${d.abc}, es hat die ${ABC.indexOf(d.abc)+1}.`,`Such den Buchstaben mit der ${z}.`]});return}
@@ -271,13 +289,17 @@ document.addEventListener('click',e=>{
       Z=Z.slice(0,2);$('q5b').innerHTML=erz('<b>Welche Mütze passt zu dem Wollfaden am Teller?</b>',()=>w('zeig','buero'))+'<div class="bildwahl">'+[['rote Bommelmütze','muetzeRot'],['grüne Kappe','muetzeGruen'],['graue Schiebermütze','muetzeGrau']].map(([h,k])=>`<button data-q6="${h}">${bild(k)}${trenn(h)}</button>`).join('')+'</div><p class="msg" id="msg2"></p>';alle('[data-q5]').forEach(x=>x.disabled=true);
       say('Genau! 14:45 + 45 Minuten = 15:30 Uhr.',1,{vor:()=>{w('zeig','uhr');w('uhr',885,930)},danach:()=>lies([Z[2]])})}
     else say('Rechne noch mal: Von 14:45 Uhr sind es 15 Minuten bis 15:00 Uhr, dann noch 30 Minuten …',0,{vor:()=>{w('zeig','uhr');w('uhr',885,900)}});return}
-  if(d.q6){if(d.q6==='graue Schiebermütze'){b.classList.add('done');alle('[data-q6]').forEach(x=>x.disabled=true);$('msg2').insertAdjacentHTML('afterend',weiter(6,'Den Täter nennen'));say('Richtig! Der Faden ist grau, genau wie die Schiebermütze. Und wer trägt so eine Mütze?',1,{id:'msg2'})}
-    else say(`${d.q6[0].toUpperCase()+d.q6.slice(1)}? Schau noch mal in dein Notizbuch! Der Faden ist grau.`,0,{id:'msg2'});return}
+  if(d.q6){if(d.q6==='graue Schiebermütze'){b.classList.add('done');alle('[data-q6]').forEach(x=>x.disabled=true);Z=Z.slice(0,3);
+      $('q5c').innerHTML=erz('<b>Eine Person hat uns angelogen! Welches Bild beweist die Lüge?</b>',()=>w('zeig','buero'))+`<div class="bildwahl">${luegen.map(([k,t])=>`<button data-q7="${k}">${bild(k)}${trenn(t)}</button>`).join('')}</div><p class="msg" id="msg4"></p>`;
+      say('Richtig! Der Faden ist grau, genau wie die Schiebermütze. Und wer trägt so eine Mütze?',1,{id:'msg2',danach:()=>lies([Z[3]])})}
+    else say(`${d.q6[0].toUpperCase()+d.q6.slice(1)}? Schau noch mal in dein Notizbuch! Welche Farbe hatte der Faden?`,0,{id:'msg2'});return}
+  if(d.q7){const t=luegen.find(l=>l[0]===d.q7)[2];if(d.q7==='matte'){b.classList.add('done');alle('[data-q7]').forEach(x=>x.disabled=true);note('Gelogen! In der Hängematte lag niemand');$('msg4').insertAdjacentHTML('afterend',weiter(6,'Den Täter nennen'));say(t,1,{id:'msg4',vor:()=>w('zeig','matte')})}
+    else say(t,0,{id:'msg4'});return}
   if(d.acc){anklagen(d.acc);return}
   if(d.pr){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);lies([{wer:'erz',text:d.t,el:b}]);return}
   if(b.id==='proveBtn'){const sel=alle('[data-pr]'),right=sel.every(x=>(x.getAttribute('aria-pressed')==='true')===(x.dataset.c==='1'));
     if(right){note('Fall gelöst: Es war Frank!');go(7)}
-    else{const g=sel.find(x=>x.dataset.c==='0'&&x.getAttribute('aria-pressed')==='true');say(g?'Der Glitzer ist vom Basteln mit den Kindern – der beweist nichts gegen Frank.':'Da fehlt noch eine Spur, die zu Frank passt!',0,{id:'msg3'})}return}
+    else{const g=sel.find(x=>x.dataset.c==='0'&&x.getAttribute('aria-pressed')==='true');say(g?.dataset.pr==='turnschuhe'?'Turnschuhe? Die gehören Nils, nicht Frank!':g?'Der Glitzer ist vom Basteln mit den Kindern – der beweist nichts gegen Frank.':'Da fehlt noch eine Spur, die zu Frank passt!',0,{id:'msg3'})}return}
   if(b.id==='again'){S={step:0,notes:[],found:[],heard:[],code:'',accuse:'',proof:[]};save();go(0)}
 });
 $('buehne').addEventListener('click',e=>{if(e.target.closest('button'))return;if(!wurf&&!gefunden&&S.step===7&&S.notes.some(n=>/Knallerbsen/.test(n))){if(!document.querySelector('.warnung .dran'))lies(Z.slice(3,5))}const r=$('buehne').getBoundingClientRect();werfen((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2)});
