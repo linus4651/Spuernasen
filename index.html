@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Die Spürnasen</title>
+<meta name="claude:search" content="Ein Detektivspiel für Kinder im Browser: Die junge Detektivin ermittelt mit ihrem Partner in einer Schrebergarten-Kolonie, weil beim Weihnachts-Gartenfest alle Plätzchen verschwunden sind. Man untersucht den Tatort, entschlüsselt eine Geheimbotschaft, verhört Verdächtige und löst Rechen- und Logikrätsel. Verschneite Gartenkolonie am Abend mit Lichterketten, gezeichnete Figuren und ein Notizbuch für Spuren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#1f4d3a,#10261d);--card:light-dark(#fbfaf7,#1b2a24);--ink:light-dark(#1b211e,#eef2ee);--soft:light-dark(#5b6660,#a9b7ae);--line:light-dark(#e3e0d8,#2d4038);--red:#e23a2e;--gold:#ffc83d;--snow:#f6f7f9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{color:#fff;max-width:1100px;margin:0 auto;padding:18px 16px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,6vw,46px)}
+header p{margin:0;opacity:.85;font-weight:700}
+.badge{background:var(--red);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
+main{max-width:1100px;margin:0 auto;padding:0 16px 32px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 10px 40px #0004}
+.scene{display:block;width:100%;height:auto;background:#24385f}
+.panel{padding:18px 18px 22px}
+.panel h2{font-size:clamp(26px,4.5vw,34px);margin-bottom:6px}
+.talk{display:flex;gap:12px;align-items:flex-start;margin:12px 0}
+.talk svg{flex:none;width:64px;height:64px;border-radius:50%;background:var(--line)}
+.bubble{background:light-dark(#eef4ef,#22362d);border-radius:16px;padding:10px 14px}
+.bubble b{display:block;font-size:14px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font-weight:800;background:var(--red);color:#fff;box-shadow:0 4px 0 #a5241b}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a5241b}
+.btn.alt{background:light-dark(#e8ece9,#2a3d34);color:var(--ink);box-shadow:0 4px 0 light-dark(#c9cfcb,#16241e)}
+.btn.ok{background:#2f8f4e;box-shadow:0 4px 0 #1f6336}
+.btn.no{background:#8a8f8c;box-shadow:0 4px 0 #5e625f}
+.btn:focus-visible,.hot:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.msg{margin-top:12px;font-weight:800;min-height:1.5em}
+.msg.good{color:#2f8f4e}.msg.bad{color:var(--red)}
+.hot{cursor:pointer}
+.hot circle.ring{fill:#ffc83d55;stroke:var(--gold);stroke-width:3;animation:pulse 1.4s infinite}
+.hot.found circle.ring{fill:#2f8f4e66;stroke:#2f8f4e;animation:none}
+@keyframes pulse{50%{r:20}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.sus{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:8px;text-align:center;font-weight:800}
+.sus svg{width:76px;height:76px;display:block;margin:0 auto 4px}
+.sus.done{border-color:#2f8f4e}.sus.pick{border-color:var(--red);background:light-dark(#fdeceb,#3a2220)}
+.code{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;font-family:"Baloo 2";font-size:22px}
+.code span{background:light-dark(#fff3cf,#3b3420);border-radius:10px;padding:2px 10px}
+.abc{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-size:13px;text-align:center;margin:8px 0}
+.abc div{background:light-dark(#eef4ef,#22362d);border-radius:6px;padding:2px 0;line-height:1.2}
+.abc small{display:block;color:var(--soft)}
+input.ans{font:800 22px "Baloo 2";letter-spacing:.15em;text-transform:uppercase;width:100%;max-width:280px;min-height:48px;border-radius:12px;border:3px solid var(--line);padding:6px 12px;background:var(--card);color:var(--ink)}
+.cert{border:6px double var(--gold);border-radius:18px;padding:18px;text-align:center;margin-top:14px;background:light-dark(#fffaf0,#2a2618)}
+.cert h3{font-size:30px;color:var(--red)}
+.small{font-size:14px;color:var(--soft)}
+</style>
+<header>
+  <div>
+    <h1>Die Spürnasen</h1>
+    <p>Der Fall der verschwundenen Plätzchen</p>
+  </div>
+  <span class="badge" id="stepBadge">Kapitel 1</span>
+</header>
+<style>
+aside{background:var(--card);border-radius:22px;padding:16px 18px;align-self:start;box-shadow:0 10px 40px #0003}
+aside h2{font-size:26px}
+aside ol{padding-left:20px;margin:8px 0 0}
+aside li{margin:6px 0}
+aside .empty{color:var(--soft);font-size:15px}
+</style>
+<main>
+  <section class="stage">
+    <svg class="scene" id="scene" viewBox="0 0 400 230" role="img" aria-label="Spielszene"></svg>
+    <div class="panel" id="panel" aria-live="polite"></div>
+  </section>
+  <aside>
+    <h2>Notizbuch</h2>
+    <div id="notes"></div>
+    <p class="small">Kleingarten-Kolonie in Bochum · Detektivbüro in der Laube</p>
+  </aside>
+</main>
+<script>
+{
+/* ---------- Figuren ---------- */
+const P={
+  madita:{n:'Madita',r:'Meisterdetektivin, 8 Jahre',skin:'#f2c9a5',hair:'#7a4a24',st:'pony',shirt:'#e23a2e',x:'lupe'},
+  linus:{n:'Linus',r:'Maditas Großcousin und Partner',skin:'#6b4226',hair:'#161210',st:'short',shirt:'#2f8f4e',x:'jeans'},
+  regina:{n:'Regina',r:'Backt die besten Plätzchen der Kolonie',skin:'#f0c7a6',hair:'#cbb99a',st:'bun',shirt:'#c0392b',x:'apron'},
+  frank:{n:'Frank',r:'Rentner, liebt Schweden',skin:'#efc2a0',hair:'#b9bcc0',st:'short',shirt:'#1e5fae',x:'swe',wide:1},
+  henk:{n:'Henk',r:'Gärtnert auf seinem Balkon',skin:'#f1c9a4',hair:'#9a6a3a',st:'cap',shirt:'#d88a1e',x:'plant'},
+  maren:{n:'Maren',r:'Maditas Mama, Star-Wars-Fan',skin:'#f0c4a2',hair:'#2a1c16',st:'long',shirt:'#3b3f58',x:'star'},
+  christiane:{n:'Christiane',r:'Erzieherin im Kindergarten',skin:'#efc19f',hair:'#6a4428',st:'bob',shirt:'#d4508a',x:'glit',wide:1},
+  nils:{n:'Nils',r:'Maditas Onkel, riesengroß',skin:'#f2c8a4',hair:'#4b3322',st:'short',shirt:'#5a7d8c',x:'tall'}
+};
+function av(k){
+  const p=P[k],w=p.wide?24:19,tall=p.x==='tall';
+  let hairB='',hairF='';
+  if(p.st==='long')hairB=`<path d="M22 38c0-22 36-22 36 0v34H22z" fill="${p.hair}"/>`;
+  if(p.st==='pony')hairB=`<path d="M56 30c10 4 10 18 4 24" stroke="${p.hair}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  if(p.st==='bun')hairB=`<circle cx="40" cy="14" r="8" fill="${p.hair}"/>`;
+  const top={short:`<path d="M25 34c0-16 30-16 30 0c-6-6-24-6-30 0z" fill="${p.hair}"/>`,
+    pony:`<path d="M24 36c0-18 32-18 32 0c-8-7-24-7-32 0z" fill="${p.hair}"/>`,
+    long:`<path d="M24 36c0-18 32-18 32 0c-8-7-24-7-32 0z" fill="${p.hair}"/>`,
+    bun:`<path d="M25 34c0-16 30-16 30 0c-6-6-24-6-30 0z" fill="${p.hair}"/>`,
+    bob:`<path d="M23 42c-2-22 36-22 34 0c-2-6-4-9-6-10c-8 2-16 2-24 0c-2 1-3 4-4 10z" fill="${p.hair}"/>`,
+    cap:`<path d="M24 31c2-14 30-14 32 0z" fill="#2f8f4e"/><rect x="40" y="28" width="22" height="4" rx="2" fill="#2f8f4e"/>`}[p.st];
+  let ex='';
+  if(p.x==='lupe')ex=`<circle cx="64" cy="58" r="7" fill="#cfe8ff88" stroke="#333" stroke-width="3"/><path d="M59 63l-6 7" stroke="#333" stroke-width="4" stroke-linecap="round"/>`;
+  if(p.x==='swe')ex=`<rect x="34" y="62" width="12" height="8" fill="#ffcc00"/><rect x="${40-w}" y="64" width="${w*2}" height="3" fill="#ffcc00"/>`;
+  if(p.x==='apron')ex=`<rect x="32" y="62" width="16" height="18" rx="3" fill="#fff"/>`;
+  if(p.x==='plant')ex=`<rect x="56" y="64" width="12" height="10" rx="2" fill="#b5651d"/><path d="M62 64c-6-8 0-12 0-12c0 0 6 4 0 12" fill="#2f8f4e"/>`;
+  if(p.x==='star')ex=`<path d="M40 63l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#ffc83d"/>`;
+  if(p.x==='glit')ex=`<circle cx="30" cy="66" r="1.6" fill="#fff"/><circle cx="48" cy="70" r="1.6" fill="#ffc83d"/><circle cx="38" cy="74" r="1.4" fill="#fff"/><circle cx="52" cy="66" r="1.3" fill="#9fe"/>`;
+  const headY=tall?28:34;
+  return `<svg viewBox="0 0 80 80" aria-label="${p.n}">${hairB}<path d="M${40-w} 80c0-16 ${w*.4} -22 ${w} -22s${w} 6 ${w} 22z" fill="${p.shirt}"/>
+  ${p.x==='jeans'?'':''}<rect x="35" y="${headY+12}" width="10" height="${tall?16:10}" fill="${p.skin}"/>
+  <ellipse cx="40" cy="${headY}" rx="${p.wide?16:15}" ry="16" fill="${p.skin}"/>
+  <g transform="translate(0,${headY-34})">${top}<circle cx="34" cy="36" r="2" fill="#222"/><circle cx="46" cy="36" r="2" fill="#222"/><path d="M35 43q5 4 10 0" stroke="#7a2e2e" stroke-width="2" fill="none" stroke-linecap="round"/></g>${ex}</svg>`;
+}
+
+/* ---------- Spielzustand ---------- */
+let S={step:0,notes:[],found:[],heard:[],code:'',accuse:'',proof:[]};
+const $=i=>document.getElementById(i);
+const save=()=>{window.claude?.hot?.snapshot?.(()=>S)};
+function note(t){if(!S.notes.includes(t))S.notes.push(t);drawNotes();save()}
+function drawNotes(){$('notes').innerHTML=S.notes.length?'<ol>'+S.notes.map(t=>`<li>${t}</li>`).join('')+'</ol>':'<p class="empty">Noch keine Spuren. Jede Spur, die ihr findet, landet hier.</p>'}
+const talk=(k,t)=>`<div class="talk">${av(k)}<div class="bubble"><b>${P[k].n}</b>${t}</div></div>`;
+function go(n){S.step=n;save();render();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- Szenen-Bilder ---------- */
+const sky=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#172447"/><stop offset="1" stop-color="#3d5a8a"/></linearGradient></defs><rect width="400" height="230" fill="url(#sk)"/>`+
+  [[30,20],[90,40],[150,15],[220,35],[300,18],[360,42],[260,60],[60,70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('')+
+  `<circle cx="340" cy="38" r="14" fill="#fff6d0"/>`;
+const snow=`<path d="M0 175q100-14 200 0t200 0v55H0z" fill="#f6f7f9"/>`;
+const lights=(y)=>Array.from({length:14},(_,i)=>`<circle cx="${12+i*28}" cy="${y+Math.sin(i)*4}" r="3.5" fill="${['#ffc83d','#e23a2e','#7fd1ff','#9be37a'][i%4]}"/>`).join('');
+function laube(x,flag,label){return `<g transform="translate(${x},92)"><rect x="0" y="30" width="80" height="58" fill="#8a5a3c"/><path d="M-8 32L40 0l48 32z" fill="#b23b2e"/><rect x="30" y="56" width="20" height="32" fill="#5b3a26"/><rect x="8" y="44" width="16" height="14" fill="#ffd98a"/><rect x="56" y="44" width="16" height="14" fill="#ffd98a"/>${flag?`<rect x="60" y="6" width="2" height="28" fill="#ddd"/><rect x="62" y="6" width="20" height="13" fill="#1e5fae"/><rect x="68" y="6" width="3" height="13" fill="#ffcc00"/><rect x="62" y="11" width="20" height="3" fill="#ffcc00"/>`:''}<text x="40" y="104" text-anchor="middle" font-size="10" font-weight="800" fill="#1b211e">${label}</text></g>`}
+const garden=sky+`<path d="M0 150l40-30 40 30z M330 150l35-34 35 34z" fill="#2c5a44"/>`+laube(20,0,'Detektivbüro')+laube(150,1,'Frank & Regina')+laube(280,0,'Maren')+snow+`<path d="M0 70q200 30 400 0" stroke="#333" fill="none"/>`+lights(72);
+function sceneTatort(){
+  const spots=[
+    ['krumel',150,170,'Krümel'],['haar',196,150,'Haar'],['glitzer',246,168,'Glitzer'],['stiefel',320,200,'Abdruck'],['zettel',90,196,'Zettel']];
+  return sky+snow+lights(30)+`<rect x="120" y="150" width="160" height="10" rx="3" fill="#8a5a3c"/><rect x="130" y="160" width="8" height="40" fill="#6d452e"/><rect x="262" y="160" width="8" height="40" fill="#6d452e"/>
+  <ellipse cx="200" cy="148" rx="46" ry="8" fill="#fff" stroke="#c9c9c9"/><text x="200" y="128" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">leerer Plätzchenteller</text>
+  <g fill="#c9a77a">${[0,1,2,3,4,5].map(i=>`<ellipse cx="${300+i*9+(i%2)*4}" cy="${206+(i%2)*10}" rx="4" ry="7" transform="rotate(-20 ${300+i*9} 206)"/>`).join('')}</g>
+  <rect x="78" y="190" width="24" height="16" fill="#fff" stroke="#999" transform="rotate(-8 90 198)"/>`+
+  spots.map(([k,x,y,l])=>`<g class="hot ${S.found.includes(k)?'found':''}" data-spot="${k}" tabindex="0" role="button" aria-label="Spur untersuchen: ${l}"><circle class="ring" cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="800" fill="#1b211e">?</text></g>`).join('');
+}
+const people=ks=>sky+snow+lights(30)+ks.map((k,i)=>`<g transform="translate(${(400-ks.length*78)/2+i*78},${P[k].x==='tall'?84:100}) scale(.95)">${av(k).replace('<svg viewBox="0 0 80 80"','<svg width="80" height="80" viewBox="0 0 80 80"')}</g>`).join('');
+
+/* ---------- Kapitel ---------- */
+const spotInfo={
+  krumel:['Zimt-Krümel','Auf dem Tisch liegen Krümel. Linus schnuppert: „Das riecht nach Zimt!“','Zimt-Krümel am Tisch – wer mag Zimtschnecken?'],
+  haar:['Ein Haar','Mit der Lupe siehst du ein <b>kurzes, graues</b> Haar am Teller.','Kurzes graues Haar am Teller'],
+  glitzer:['Glitzer','Überall liegt bunter Glitzer. Linus: „Hier wurde heute ganz viel gebastelt.“','Glitzer auf dem Tisch (heute wurde gebastelt)'],
+  stiefel:['Stiefelabdruck','Im Schnee sind große Gummistiefel-Abdrücke. Auf der Sohle ist ein <b>Elch</b> abgedrückt!','Stiefelabdruck mit Elch-Muster im Schnee'],
+  zettel:['Geheimer Zettel','Ein Zettel mit Zahlen! Den müssen wir im Büro entschlüsseln.','Zettel mit Geheimzahlen gefunden']
+};
+const verhoer={
+  henk:['Ich hab keinen Garten, nur meinen Balkon. Ich komme her, um Setzlinge zu tauschen. Von 15 bis 16 Uhr war ich mit Nils am Komposthaufen.','Henk: von 15 bis 16 Uhr mit Nils am Kompost'],
+  nils:['Stimmt, ich war mit Henk am Kompost. Er hat mir eine Stunde lang Tomaten erklärt … (gähn). Und schau mal: Ich trage Turnschuhe, keine Gummistiefel.','Nils: bestätigt Henk, trägt Turnschuhe'],
+  maren:['Ich war in unserer Laube und hab ein Detektiv-Hörspiel gehört. Ich habe um 14:45 Uhr angefangen, und es dauert 45 Minuten.','Maren: Hörspiel ab 14:45 Uhr, 45 Minuten lang'],
+  christiane:['Ich habe mit den Kindern von 15 bis 15:30 Uhr Glitzersterne gebastelt, deshalb ist hier überall Glitzer! Und aus Marens Laube kam die ganze Zeit Hörspiel-Musik.','Christiane: bastelt 15–15:30 Uhr mit den Kindern, hört Marens Hörspiel'],
+  frank:['Ich? Ich habe von 15 bis 16 Uhr in meiner Hängematte geschlafen! Tief und fest! Hej då … äh, ich meine: Mehr weiß ich nicht.','Frank: sagt, er hat in der Hängematte geschlafen']
+};
+const suspects=['frank','henk','maren','christiane','nils'];
+const chapters=[
+/* 0 Start */()=>{
+  $('scene').innerHTML=garden;
+  return `<h2>Willkommen im Detektivbüro!</h2>
+  <p>Es ist Weihnachts-Gartenfest in der Kleingarten-Kolonie in Bochum. Überall leuchten Lichterketten, und es duftet nach Glühpunsch.</p>
+  ${talk('madita','Ich bin Madita, Chefin der Spürnasen. Unser Büro ist in der Laube ganz links.')}
+  ${talk('linus','Und ich bin Linus, dein Partner. Ich hab schon die Lupe geputzt. Bereit für einen Fall?')}
+  <div class="row"><button class="btn" data-go="1">Los geht’s!</button></div>`},
+/* 1 Regina */()=>{
+  $('scene').innerHTML=people(['regina','madita','linus']);
+  return `<h2>Kapitel 1: Alarm!</h2>
+  ${talk('regina','Madita! Linus! Meine Plätzchen sind weg! Ich war nur kurz von 15:00 bis 15:30 Uhr Glühpunsch holen. Als ich zurückkam, war der Teller leer!')}
+  ${talk('regina','Ich hatte 4 Bleche gebacken, auf jedem Blech waren 6 Plätzchen.')}
+  ${talk('linus','Madita, rechne mal: Wie viele Plätzchen sind verschwunden?')}
+  <div class="row">${[18,24,26,10].map(n=>`<button class="btn alt" data-q1="${n}">${n}</button>`).join('')}</div><p class="msg" id="msg"></p>`},
+/* 2 Tatort */()=>{
+  $('scene').innerHTML=sceneTatort();
+  const left=Object.keys(spotInfo).filter(k=>!S.found.includes(k)).length;
+  return `<h2>Kapitel 2: Der Tatort</h2>
+  <p>Tippe auf die leuchtenden <b>?</b> im Bild und untersuche alle Spuren.</p>
+  <p class="msg" id="msg">${left?`Noch ${left} Spur${left>1?'en':''} zu finden.`:'Alle Spuren gefunden!'}</p>
+  <div class="row">${left?'':'<button class="btn" data-go="3">Ab ins Büro mit dem Zettel</button>'}</div>`},
+/* 3 Code */()=>{
+  $('scene').innerHTML=people(['madita','linus']);
+  const abc='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  return `<h2>Kapitel 3: Die Geheimbotschaft</h2>
+  ${talk('linus','Auf dem Zettel stehen Zahlen. Ich glaube, jede Zahl ist ein Buchstabe: 1 ist A, 2 ist B, 3 ist C …')}
+  <div class="code"><span>7</span><span>15</span><span>4</span>&nbsp;&nbsp;<span>10</span><span>21</span><span>12</span></div>
+  <div class="abc">${abc.map((c,i)=>`<div>${c}<small>${i+1}</small></div>`).join('')}</div>
+  <label for="codeIn"><b>Was steht da?</b></label><br>
+  <input class="ans" id="codeIn" autocomplete="off" placeholder="… …" value="${S.code}">
+  <div class="row"><button class="btn" id="codeBtn">Prüfen</button></div><p class="msg" id="msg"></p>`},
+/* 4 Verhöre */()=>{
+  $('scene').innerHTML=garden;
+  const all=suspects.every(k=>S.heard.includes(k));
+  return `<h2>Kapitel 4: Die Verdächtigen</h2>
+  <p>Fünf Leute waren in der Nähe. Tippe auf jede Person und hör dir an, was sie sagt.</p>
+  <div class="cards">${suspects.map(k=>`<button class="sus ${S.heard.includes(k)?'done':''}" data-sus="${k}">${av(k)}${P[k].n}<br><span class="small">${P[k].r}</span></button>`).join('')}</div>
+  <div id="said"></div>
+  <div class="row">${all?'<button class="btn" data-go="5">Zum Rätsel-Check</button>':''}</div>`},
+/* 5 Rätsel-Check */()=>{
+  $('scene').innerHTML=people(['madita','linus']);
+  return `<h2>Kapitel 5: Detektiv-Denken</h2>
+  ${talk('linus','Bevor wir jemanden beschuldigen, prüfen wir die Alibis. Die Plätzchen verschwanden zwischen 15:00 und 15:30 Uhr.')}
+  <p><b>Maren hat um 14:45 Uhr angefangen, ihr Hörspiel dauert 45 Minuten. Bis wann hat sie gehört?</b></p>
+  <div class="row">${['15:00','15:15','15:30','16:00'].map(t=>`<button class="btn alt" data-q5="${t}">${t} Uhr</button>`).join('')}</div>
+  <p class="msg" id="msg"></p><div id="q5b"></div>`},
+/* 6 Anklage */()=>{
+  $('scene').innerHTML=garden;
+  return `<h2>Kapitel 6: Wer war’s?</h2>
+  ${talk('madita','Ich weiß es! Der Täter ist …')}
+  <div class="cards">${suspects.map(k=>`<button class="sus ${S.accuse===k?'pick':''}" data-acc="${k}">${av(k)}${P[k].n}</button>`).join('')}</div>
+  <p class="msg" id="msg"></p><div id="proof"></div>`},
+/* 7 Auflösung */()=>{
+  $('scene').innerHTML=people(['frank','regina','madita','linus']);
+  const d=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+  return `<h2>Fall gelöst!</h2>
+  ${talk('frank','Ihr habt mich erwischt! Ja, ich habe die Plätzchen genommen. Aber nicht zum Essen! Ich habe sie in meiner Laube versteckt.')}
+  ${talk('frank','Ich wollte alle überraschen: um 18 Uhr gibt es ein schwedisches Julfest mit Zimtschnecken und Reginas Plätzchen. „God Jul“ heißt „Frohe Weihnachten“ auf Schwedisch. Das war meine Einladung!')}
+  ${talk('regina','Frank, du alter Elch! Na gut, dann feiern wir eben alle zusammen.')}
+  ${talk('linus','Starke Arbeit, Chefin. Ohne dich hätten wir das nie geknackt.')}
+  <div class="cert"><p class="small">Detektiv-Urkunde</p><h3>Meisterdetektivin Madita</h3>
+  <p>hat am ${d} den Fall der verschwundenen Plätzchen in der Kleingarten-Kolonie in Bochum gelöst.</p>
+  <p class="small">Gezeichnet: Linus, Partner bei den Spürnasen</p></div>
+  <div class="row"><button class="btn alt" id="again">Noch mal spielen</button></div>`}
+];
+
+function render(){
+  $('stepBadge').textContent=S.step===0?'Start':S.step===7?'Gelöst!':'Kapitel '+S.step;
+  $('panel').innerHTML=chapters[S.step]();drawNotes();
+}
+function say(t,good){const m=$('msg');if(m){m.innerHTML=t;m.className='msg '+(good?'good':'bad')}}
+
+/* ---------- Klicks ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-spot]');if(!b)return;
+  const d=b.dataset;
+  if(d.go)return go(+d.go);
+  if(d.q1){if(d.q1==='24'){note('24 Plätzchen verschwunden, zwischen 15:00 und 15:30 Uhr');say('Richtig! 4 × 6 = 24 Plätzchen.',1);$('msg').insertAdjacentHTML('afterend','<div class="row"><button class="btn" data-go="2">Zum Tatort</button></div>');document.querySelectorAll('[data-q1]').forEach(x=>x.disabled=true)}else say('Hmm, nicht ganz. Tipp: 6 + 6 + 6 + 6 = ?')}
+  if(d.spot){const k=d.spot,[t,txt,n]=spotInfo[k];if(!S.found.includes(k))S.found.push(k);note(n);render();say(`<b>${t}:</b> ${txt}`,1);return}
+  if(b.id==='codeBtn'){const v=$('codeIn').value.toUpperCase().replace(/\s+/g,' ').trim();S.code=v;
+    if(v.replace(/ /g,'')==='GODJUL'){note('Geheimbotschaft: GOD JUL – Schwedisch für „Frohe Weihnachten“');say('Geknackt! GOD JUL!',1);$('msg').insertAdjacentHTML('afterend',talk('linus','„God Jul“ ist Schwedisch und heißt „Frohe Weihnachten“! Wer hier mag denn Schweden so gern?')+'<div class="row"><button class="btn" data-go="4">Verdächtige befragen</button></div>');b.disabled=true}
+    else say('Noch nicht ganz. Such jede Zahl in der Tabelle: 7 ist G …');save()}
+  if(d.sus){const k=d.sus,[t,n]=verhoer[k];if(!S.heard.includes(k))S.heard.push(k);note(n);
+    let extra='';if(k==='frank'){extra=talk('linus','Psst, Madita … Franks Hängematte ist ja komplett voller Schnee. Da hat heute bestimmt niemand drin gelegen! Und guck mal seine Gummistiefel …');note('Franks Hängematte ist voller Schnee – da lag niemand!');note('Frank trägt Gummistiefel mit Elch-Sohle und hat kurze graue Haare')}
+    render();$('said').innerHTML=talk(k,t)+extra;$('said').scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(d.q5){if(d.q5==='15:30'){note('Maren hat bis 15:30 Uhr Hörspiel gehört (Christiane hat es gehört)');say('Genau! 14:45 + 45 Minuten = 15:30 Uhr.',1);
+      $('q5b').innerHTML='<p><b>Welche Haarfarbe hatte das Haar am Teller?</b></p><div class="row">'+['lang und dunkel','kurz und braun','kurz und grau'].map(h=>`<button class="btn alt" data-q6="${h}">${h}</button>`).join('')+'</div><p class="msg" id="msg2"></p>';document.querySelectorAll('[data-q5]').forEach(x=>x.disabled=true)}
+    else say('Rechne noch mal: Von 14:45 Uhr sind es 15 Minuten bis 15:00 Uhr, dann noch 30 Minuten …')}
+  if(d.q6){const m=$('msg2');if(d.q6==='kurz und grau'){m.className='msg good';m.innerHTML='Richtig! Damit passen Marens lange dunkle Haare und Christianes kurze braune Haare nicht.';m.insertAdjacentHTML('afterend','<div class="row"><button class="btn" data-go="6">Den Täter nennen</button></div>');document.querySelectorAll('[data-q6]').forEach(x=>x.disabled=true)}else{m.className='msg bad';m.textContent='Schau noch mal in dein Notizbuch!'}}
+  if(d.acc){S.accuse=d.acc;save();render();
+    const why={henk:'Henk war mit Nils am Kompost, Nils bestätigt das.',nils:'Nils war mit Henk am Kompost und trägt Turnschuhe, keine Gummistiefel.',maren:'Maren hat bis 15:30 Uhr Hörspiel gehört, Christiane hat die Musik gehört. Und ihre Haare sind lang und dunkel.',christiane:'Christiane hat mit den Kindern gebastelt, dafür gibt es viele Zeugen. Der Glitzer ist vom Basteln.'};
+    if(d.acc!=='frank'){say(`Hmm, eher nicht: ${why[d.acc]} Versuch es noch einmal!`);return}
+    say('Ja, Frank! Aber ein echter Detektiv braucht Beweise …',1);
+    const pr=[['zimt','Zimt-Krümel',1],['haar','Kurzes graues Haar',1],['elch','Stiefel mit Elch-Sohle',1],['matte','Hängematte voller Schnee',1],['glitz','Glitzer auf dem Tisch',0]];
+    $('proof').innerHTML='<p><b>Tippe alle Spuren an, die zu Frank passen:</b></p><div class="row">'+pr.map(([k,t,c])=>`<button class="btn alt" data-pr="${k}" data-c="${c}" aria-pressed="false">${t}</button>`).join('')+'</div><div class="row"><button class="btn" id="proveBtn">Beweise vorlegen</button></div><p class="msg" id="msg3"></p>'}
+  if(d.pr){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.className='btn '+(on?'ok':'alt')}
+  if(b.id==='proveBtn'){const sel=[...document.querySelectorAll('[data-pr]')],m=$('msg3');
+    const right=sel.every(x=>(x.getAttribute('aria-pressed')==='true')===(x.dataset.c==='1'));
+    if(right){note('Fall gelöst: Es war Frank!');go(7)}
+    else{m.className='msg bad';const g=sel.find(x=>x.dataset.c==='0'&&x.getAttribute('aria-pressed')==='true');m.textContent=g?'Der Glitzer ist vom Basteln mit den Kindern – der beweist nichts gegen Frank.':'Da fehlt noch eine Spur, die zu Frank passt!'}}
+  if(b.id==='again'){S={step:0,notes:[],found:[],heard:[],code:'',accuse:'',proof:[]};save();render()}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-spot]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}if(e.key==='Enter'&&e.target.id==='codeIn')$('codeBtn').click()});
+
+function start(d){if(d&&typeof d.step==='number')S=Object.assign(S,d);render()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
